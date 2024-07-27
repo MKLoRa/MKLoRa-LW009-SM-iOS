@@ -22,6 +22,7 @@
 #import "MKButtonMsgCell.h"
 #import "MKTextButtonCell.h"
 #import "MKTableSectionLineHeader.h"
+#import "MKAlertView.h"
 
 #import "MKSMCentralManager.h"
 #import "MKSMInterface+MKSMConfig.h"
@@ -52,6 +53,8 @@ MKTextButtonCellDelegate>
 @property (nonatomic, strong)NSMutableArray *headerList;
 
 @property (nonatomic, strong)MKSMParkSettingsPageModel *dataModel;
+
+@property (nonatomic, copy)NSString *password;
 
 @end
 
@@ -262,7 +265,38 @@ MKTextButtonCellDelegate>
 }
 
 #pragma mark - event method
+- (void)showPasswordAlert {
+    @weakify(self);
+    MKAlertViewAction *cancelAction = [[MKAlertViewAction alloc] initWithTitle:@"Cancel" handler:^{
+        @strongify(self);
+    }];
+    
+    MKAlertViewAction *confirmAction = [[MKAlertViewAction alloc] initWithTitle:@"OK" handler:^{
+        @strongify(self);
+        [self pushAdvancedSettings];
+    }];
+    MKAlertViewTextField *textField = [[MKAlertViewTextField alloc] initWithTextValue:@""
+                                                                          placeholder:@"The password is 8 characters."
+                                                                        textFieldType:mk_normal
+                                                                            maxLength:8
+                                                                              handler:^(NSString * _Nonnull text) {
+        @strongify(self);
+        self.password = text;
+    }];
+    
+    NSString *msg = @"Please enter the password.";
+    MKAlertView *alertView = [[MKAlertView alloc] init];
+    [alertView addAction:cancelAction];
+    [alertView addAction:confirmAction];
+    [alertView addTextField:textField];
+    [alertView showAlertWithTitle:@"Enter password" message:msg notificationName:@"mk_sm_needDismissAlert"];
+}
+
 - (void)pushAdvancedSettings {
+    if (!ValidStr(self.password) || ![self.password isEqualToString:@"MOKO4567"]) {
+        [self.view showCentralToast:@"Password Error"];
+        return;
+    }
     MKParkAdvancedSettingsController *vc = [[MKParkAdvancedSettingsController alloc] init];
     [self.navigationController pushViewController:vc animated:YES];
 }
@@ -411,7 +445,7 @@ MKTextButtonCellDelegate>
         make.top.mas_equalTo(self.view.mas_safeAreaLayoutGuideTop);
         make.bottom.mas_equalTo(self.view.mas_safeAreaLayoutGuideBottom).mas_offset(-49.f);
     }];
-    UITapGestureRecognizer *gesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(pushAdvancedSettings)];
+    UITapGestureRecognizer *gesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(showPasswordAlert)];
     gesture.numberOfTapsRequired = 3;
     [self.view addGestureRecognizer:gesture];
 }

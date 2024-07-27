@@ -121,6 +121,9 @@
 }
 
 - (void)disconnectTypeNotification:(NSNotification *)note {
+    if (self.slaveOta) {
+        return;
+    }
     NSString *type = note.userInfo[@"type"];
     /// 02:连续三分钟设备没有数据通信断开，返回结果，断开连接
     /// 03:修改密码成功后，返回结果，断开连接
@@ -264,7 +267,7 @@
     MKBaseNavigationController *advNav = [[MKBaseNavigationController alloc] initWithRootViewController:loraPage];
 
     MKSMParkSettingsController *ParkSettingsPage = [[MKSMParkSettingsController alloc] init];
-    ParkSettingsPage.tabBarItem.title = @"POSITION";
+    ParkSettingsPage.tabBarItem.title = @"PARKING";
     ParkSettingsPage.tabBarItem.image = LOADICON(@"MKLoRaWAN-SM", @"MKSMTabBarController", @"sm_position_tabBarUnselected.png");
     ParkSettingsPage.tabBarItem.selectedImage = LOADICON(@"MKLoRaWAN-SM", @"MKSMTabBarController", @"sm_position_tabBarSelected.png");
     MKBaseNavigationController *positionNav = [[MKBaseNavigationController alloc] initWithRootViewController:ParkSettingsPage];

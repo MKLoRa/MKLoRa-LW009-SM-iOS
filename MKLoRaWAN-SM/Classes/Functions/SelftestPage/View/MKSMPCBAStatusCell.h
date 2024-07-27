@@ -12,6 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSMPCBAStatusCellModel : NSObject
 
+@property (nonatomic, copy)NSString *msg;
+
 @property (nonatomic, copy)NSString *value0;
 
 @property (nonatomic, copy)NSString *value1;

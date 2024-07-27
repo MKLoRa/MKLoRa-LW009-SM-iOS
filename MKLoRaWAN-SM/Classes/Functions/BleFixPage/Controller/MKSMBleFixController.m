@@ -212,7 +212,7 @@ MKSMFilterRelationshipCellDelegate>
     if (index == 0) {
         //Filter Relationship
         self.dataModel.relationship = dataListIndex;
-        MKSMFilterRelationshipCellModel *cellModel = self.section2List[1];
+        MKSMFilterRelationshipCellModel *cellModel = self.section2List[0];
         cellModel.dataListIndex = dataListIndex;
         return;
     }

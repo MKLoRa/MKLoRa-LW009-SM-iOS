@@ -240,6 +240,7 @@ mk_textSwitchCellDelegate>
 
 - (void)loadSection1Datas {
     MKSMPCBAStatusCellModel *cellModel = [[MKSMPCBAStatusCellModel alloc] init];
+    cellModel.msg = @"PCBA Status:";
     cellModel.value0 = (([self.dataModel.pcbaStatus integerValue] == 0) ? @"0" : @"");
     cellModel.value1 = (([self.dataModel.pcbaStatus integerValue] == 1) ? @"1" : @"");
     cellModel.value2 = (([self.dataModel.pcbaStatus integerValue] == 2) ? @"2" : @"");
@@ -248,6 +249,7 @@ mk_textSwitchCellDelegate>
 
 - (void)loadSection2Datas {
     MKSMPCBAStatusCellModel *cellModel = [[MKSMPCBAStatusCellModel alloc] init];
+    cellModel.msg = @"Calibration Status:";
     cellModel.value0 = (self.dataModel.calibrationStatus ? @"" : @"0");
     cellModel.value1 = (self.dataModel.calibrationStatus ? @"1" : @"");
     cellModel.value2 = @"";
