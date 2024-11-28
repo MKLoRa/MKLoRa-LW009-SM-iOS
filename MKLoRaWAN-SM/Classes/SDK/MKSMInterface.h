@@ -300,7 +300,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)sm_readParkingDetectionCycleWithSucBlock:(void (^)(id returnData))sucBlock
                                      failedBlock:(void (^)(NSError *error))failedBlock;
 
-/// Parking Detection Confirmation Duation.
+/// Parking Detection Confirmation Duration.
 /*
     @{
     @"duration":@"1",      //Unit:s
@@ -308,7 +308,7 @@ NS_ASSUME_NONNULL_BEGIN
  */
 /// @param sucBlock Success callback
 /// @param failedBlock Failure callback
-+ (void)sm_readParkingDetectionConfirmationDuationWithSucBlock:(void (^)(id returnData))sucBlock
++ (void)sm_readParkingDetectionConfirmationDurationWithSucBlock:(void (^)(id returnData))sucBlock
                                                    failedBlock:(void (^)(NSError *error))failedBlock;
 
 /// Parking Detection Threshold.

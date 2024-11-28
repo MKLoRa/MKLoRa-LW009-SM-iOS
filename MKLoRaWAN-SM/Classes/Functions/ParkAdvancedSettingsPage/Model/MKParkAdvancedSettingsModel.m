@@ -279,13 +279,13 @@
     if (!ValidStr(self.delayTime) || [self.delayTime integerValue] < 30 || [self.delayTime integerValue] > 240) {
         return NO;
     }
-    if (!ValidStr(self.x_Threshold) || [self.x_Threshold integerValue] < 5 || [self.x_Threshold integerValue] > 20000) {
+    if (!ValidStr(self.x_Threshold) || [self.x_Threshold integerValue] < 6 || [self.x_Threshold integerValue] > 19999) {
         return NO;
     }
-    if (!ValidStr(self.y_Threshold) || [self.y_Threshold integerValue] < 5 || [self.y_Threshold integerValue] > 20000) {
+    if (!ValidStr(self.y_Threshold) || [self.y_Threshold integerValue] < 6 || [self.y_Threshold integerValue] > 19999) {
         return NO;
     }
-    if (!ValidStr(self.z_Threshold) || [self.z_Threshold integerValue] < 5 || [self.z_Threshold integerValue] > 20000) {
+    if (!ValidStr(self.z_Threshold) || [self.z_Threshold integerValue] < 6 || [self.z_Threshold integerValue] > 19999) {
         return NO;
     }
     

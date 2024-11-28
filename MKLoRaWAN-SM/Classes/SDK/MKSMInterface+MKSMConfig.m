@@ -314,7 +314,7 @@ static NSInteger const maxDataLen = 100;
                    failedBlock:failedBlock];
 }
 
-+ (void)sm_configParkingDetectionConfirmationDuation:(NSInteger)duration
++ (void)sm_configParkingDetectionConfirmationDuration:(NSInteger)duration
                                             sucBlock:(void (^)(void))sucBlock
                                          failedBlock:(void (^)(NSError *error))failedBlock {
     if (duration < 1 || duration > 60) {
@@ -323,7 +323,7 @@ static NSInteger const maxDataLen = 100;
     }
     NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:duration byteLen:1];
     NSString *commandString = [@"ed014201" stringByAppendingString:value];
-    [self configDataWithTaskID:mk_sm_taskConfigParkingDetectionConfirmationDuationOperation
+    [self configDataWithTaskID:mk_sm_taskConfigParkingDetectionConfirmationDurationOperation
                           data:commandString
                       sucBlock:sucBlock
                    failedBlock:failedBlock];
@@ -334,7 +334,7 @@ static NSInteger const maxDataLen = 100;
                                      zAxis:(NSInteger)zAxis
                                   sucBlock:(void (^)(void))sucBlock
                                failedBlock:(void (^)(NSError *error))failedBlock {
-    if (xAxis < 5 || xAxis > 20000 || yAxis < 5 || yAxis > 20000 || zAxis < 5 || zAxis > 20000) {
+    if (xAxis < 6 || xAxis > 19999 || yAxis < 6 || yAxis > 19999 || zAxis < 6 || zAxis > 19999) {
         [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
         return;
     }

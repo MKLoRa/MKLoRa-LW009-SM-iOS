@@ -156,7 +156,7 @@
 - (MKSlider *)slider {
     if (!_slider) {
         _slider = [[MKSlider alloc] init];
-        _slider.maximumValue = 9.f;
+        _slider.maximumValue = 8.f;
         _slider.minimumValue = 0.f;
         _slider.value = 6.f;
         [_slider addTarget:self

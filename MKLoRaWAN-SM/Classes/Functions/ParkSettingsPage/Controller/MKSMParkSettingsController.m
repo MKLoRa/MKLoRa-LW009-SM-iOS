@@ -238,7 +238,7 @@ MKTextButtonCellDelegate>
         return;
     }
     if (index == 1) {
-        //Detection Confirmation Duation
+        //Detection Confirmation Duration
         self.dataModel.duration = value;
         MKTextFieldCellModel *cellModel = self.section1List[1];
         cellModel.textFieldValue = value;
@@ -258,7 +258,11 @@ MKTextButtonCellDelegate>
             [self.view showCentralToast:@"Success"];
         } failedBlock:^(NSError * _Nonnull error) {
             [[MKHudManager share] hide];
-            [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+//            [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+            //AA06无返回结果，所以此处强制性抛出通知
+            [[NSNotificationCenter defaultCenter] postNotificationName:@"mk_sm_receiveNoParkingCalibrationResultNotification"
+                                                                object:nil
+                                                              userInfo:@{@"result":@"0"}];
         }];
         return;
     }
@@ -396,7 +400,7 @@ MKTextButtonCellDelegate>
     
     MKTextFieldCellModel *cellModel2 = [[MKTextFieldCellModel alloc] init];
     cellModel2.index = 1;
-    cellModel2.msg = @"Detection Confirmation Duation";
+    cellModel2.msg = @"Detection Confirmation Duartion";
     cellModel2.textPlaceholder = @"1~60";
     cellModel2.textFieldType = mk_realNumberOnly;
     cellModel2.maxLength = 2;

@@ -374,7 +374,7 @@ MKTextButtonCellDelegate>
     MKTextFieldCellModel *cellModel1 = [[MKTextFieldCellModel alloc] init];
     cellModel1.index = 2;
     cellModel1.msg = @"X-Axis Threshold";
-    cellModel1.textPlaceholder = @"5~20000";
+    cellModel1.textPlaceholder = @"6~19999";
     cellModel1.textFieldType = mk_realNumberOnly;
     cellModel1.maxLength = 5;
     cellModel1.unit = @" ";
@@ -384,7 +384,7 @@ MKTextButtonCellDelegate>
     MKTextFieldCellModel *cellModel2 = [[MKTextFieldCellModel alloc] init];
     cellModel2.index = 3;
     cellModel2.msg = @"Y-Axis Threshold";
-    cellModel2.textPlaceholder = @"5~20000";
+    cellModel2.textPlaceholder = @"6~19999";
     cellModel2.textFieldType = mk_realNumberOnly;
     cellModel2.maxLength = 5;
     cellModel2.unit = @" ";
@@ -394,7 +394,7 @@ MKTextButtonCellDelegate>
     MKTextFieldCellModel *cellModel3 = [[MKTextFieldCellModel alloc] init];
     cellModel3.index = 4;
     cellModel3.msg = @"Z-Axis Threshold";
-    cellModel3.textPlaceholder = @"5~20000";
+    cellModel3.textPlaceholder = @"6~19999";
     cellModel3.textFieldType = mk_realNumberOnly;
     cellModel3.maxLength = 5;
     cellModel3.unit = @" ";

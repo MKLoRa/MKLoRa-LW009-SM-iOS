@@ -254,9 +254,9 @@
                  failedBlock:failedBlock];
 }
 
-+ (void)sm_readParkingDetectionConfirmationDuationWithSucBlock:(void (^)(id returnData))sucBlock
++ (void)sm_readParkingDetectionConfirmationDurationWithSucBlock:(void (^)(id returnData))sucBlock
                                                    failedBlock:(void (^)(NSError *error))failedBlock {
-    [self readDataWithTaskID:mk_sm_taskReadParkingDetectionConfirmationDuationOperation
+    [self readDataWithTaskID:mk_sm_taskReadParkingDetectionConfirmationDurationOperation
                      cmdFlag:@"42"
                     sucBlock:sucBlock
                  failedBlock:failedBlock];

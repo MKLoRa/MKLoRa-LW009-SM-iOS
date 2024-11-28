@@ -192,20 +192,20 @@ NS_ASSUME_NONNULL_BEGIN
                               sucBlock:(void (^)(void))sucBlock
                            failedBlock:(void (^)(NSError *error))failedBlock;
 
-/// Parking Detection Confirmation Duation.
+/// Parking Detection Confirmation Duration.
 /// - Parameters:
 ///   - duration: duration1s~60s
 ///   - sucBlock: Success callback
 ///   - failedBlock: Failure callback
-+ (void)sm_configParkingDetectionConfirmationDuation:(NSInteger)duration
++ (void)sm_configParkingDetectionConfirmationDuration:(NSInteger)duration
                                             sucBlock:(void (^)(void))sucBlock
                                          failedBlock:(void (^)(NSError *error))failedBlock;
 
 /// Parking Detection Threshold.
 /// - Parameters:
-///   - xAxis: 5~20000
-///   - yAxis: 5~20000
-///   - zAxis: 5~20000
+///   - xAxis: 6~19999
+///   - yAxis: 6~19999
+///   - zAxis: 6~19999
 ///   - sucBlock: Success callback
 ///   - failedBlock: Failure callback
 + (void)sm_configParkingDetectionThreshold:(NSInteger)xAxis 

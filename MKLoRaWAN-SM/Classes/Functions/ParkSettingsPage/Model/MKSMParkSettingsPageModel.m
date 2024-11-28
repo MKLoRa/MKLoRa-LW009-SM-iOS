@@ -37,8 +37,8 @@
             [self operationFailedBlockWithMsg:@"Read Detection Cycle Error" block:failedBlock];
             return;
         }
-        if (![self readDetectionConfirmationDuation]) {
-            [self operationFailedBlockWithMsg:@"Read Detection Confirmation Duation Error" block:failedBlock];
+        if (![self readDetectionConfirmationDuration]) {
+            [self operationFailedBlockWithMsg:@"Read Detection Confirmation Duration Error" block:failedBlock];
             return;
         }
         if (![self readParkingDetectionPackage]) {
@@ -72,8 +72,8 @@
             [self operationFailedBlockWithMsg:@"Config Detection Cycle Error" block:failedBlock];
             return;
         }
-        if (![self configDetectionConfirmationDuation]) {
-            [self operationFailedBlockWithMsg:@"Config Detection Confirmation Duation Error" block:failedBlock];
+        if (![self configDetectionConfirmationDuration]) {
+            [self operationFailedBlockWithMsg:@"Config Detection Confirmation Duration Error" block:failedBlock];
             return;
         }
         if (![self configParkingDetectionPackage]) {
@@ -166,9 +166,9 @@
     return success;
 }
 
-- (BOOL)readDetectionConfirmationDuation {
+- (BOOL)readDetectionConfirmationDuration {
     __block BOOL success = NO;
-    [MKSMInterface sm_readParkingDetectionConfirmationDuationWithSucBlock:^(id  _Nonnull returnData) {
+    [MKSMInterface sm_readParkingDetectionConfirmationDurationWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.duration = returnData[@"result"][@"duration"];
         dispatch_semaphore_signal(self.semaphore);
@@ -179,9 +179,9 @@
     return success;
 }
 
-- (BOOL)configDetectionConfirmationDuation {
+- (BOOL)configDetectionConfirmationDuration {
     __block BOOL success = NO;
-    [MKSMInterface sm_configParkingDetectionConfirmationDuation:[self.duration integerValue] sucBlock:^{
+    [MKSMInterface sm_configParkingDetectionConfirmationDuration:[self.duration integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

@@ -18,6 +18,7 @@
 #import "MKNormalTextCell.h"
 
 #import "MKTableSectionLineHeader.h"
+#import "MKAlertView.h"
 
 #import "MKSMConnectModel.h"
 
@@ -108,9 +109,7 @@ MKSMTextButtonCellDelegate>
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 5 && indexPath.row == 0) {
         //Debugger Mode
-        MKSMDebuggerController *vc = [[MKSMDebuggerController alloc] init];
-        vc.macAddress = self.dataModel.macAddress;
-        [self.navigationController pushViewController:vc animated:YES];
+        [self showDebugerAlert];
         return;
     }
 }
@@ -245,6 +244,24 @@ MKSMTextButtonCellDelegate>
         manuModel.rightMsg = self.dataModel.manu;
     }
     [self.tableView reloadData];
+}
+
+#pragma mark - private method
+- (void)showDebugerAlert {
+    @weakify(self);
+    MKAlertViewAction *tryAction = [[MKAlertViewAction alloc] initWithTitle:@"Cancel" handler:^{
+        @strongify(self);
+    }];
+    MKAlertViewAction *confirmAction = [[MKAlertViewAction alloc] initWithTitle:@"OK" handler:^{
+        @strongify(self);
+        MKSMDebuggerController *vc = [[MKSMDebuggerController alloc] init];
+        vc.macAddress = self.dataModel.macAddress;
+        [self.navigationController pushViewController:vc animated:YES];
+    }];
+    MKAlertView *alertView = [[MKAlertView alloc] init];
+    [alertView addAction:tryAction];
+    [alertView addAction:confirmAction];
+    [alertView showAlertWithTitle:@"Debugger Mode" message:@"Do you want to let the device come into debugger mode?" notificationName:@"mk_sm_needDismissAlert"];
 }
 
 #pragma mark - loadSectionDatas

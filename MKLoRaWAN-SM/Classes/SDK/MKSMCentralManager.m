@@ -185,10 +185,11 @@ static dispatch_once_t onceToken;
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:@"AA06"]]) {
         //从机通知
         NSString *content = [MKBLEBaseSDKAdopter hexStringFromData:characteristic.value];
+        NSLog(@"AA06---%@",content);
         NSString *cmd = [content substringWithRange:NSMakeRange(4, 2)];
         if ([cmd isEqualToString:@"d1"]) {
             //从机升级结果
-            NSString *result = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(8, 8)];
+            NSString *result = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(8, 2)];
             [[NSNotificationCenter defaultCenter] postNotificationName:mk_sm_receiveSlaveUpdateResultNotification
                                                                 object:nil
                                                               userInfo:@{@"result":result}];
@@ -196,7 +197,7 @@ static dispatch_once_t onceToken;
         }
         if ([cmd isEqualToString:@"d2"]) {
             //无车校准结果通知
-            NSString *result = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(8, 8)];
+            NSString *result = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(8, 2)];
             [[NSNotificationCenter defaultCenter] postNotificationName:mk_sm_receiveNoParkingCalibrationResultNotification
                                                                 object:nil
                                                               userInfo:@{@"result":result}];
@@ -204,7 +205,7 @@ static dispatch_once_t onceToken;
         }
         if ([cmd isEqualToString:@"d3"]) {
             //车位检测次数通知
-            NSString *times = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(8, 8)];
+            NSString *times = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(8, 2)];
             [[NSNotificationCenter defaultCenter] postNotificationName:mk_sm_receiveParkingDetectionTimesNotification
                                                                 object:nil
                                                               userInfo:@{@"times":times}];
@@ -510,7 +511,7 @@ static dispatch_once_t onceToken;
     }
     
     NSData *manufacturerData = advDic[@"kCBAdvDataServiceData"][[CBUUID UUIDWithString:@"AA13"]];
-    if (manufacturerData.length != 24) {
+    if (manufacturerData.length != 23) {
         return @{};
     }
     NSString *content = [MKBLEBaseSDKAdopter hexStringFromData:manufacturerData];
@@ -562,11 +563,6 @@ static dispatch_once_t onceToken;
     if (supportT) {
         temperature = [MKBLEBaseSDKAdopter signedHexTurnString:[content substringWithRange:NSMakeRange(44, 2)]];
     }
-    BOOL supportH = ![[content substringWithRange:NSMakeRange(46, 2)] isEqualToString:@"ff"];
-    NSString *humidity = @"";
-    if (supportH) {
-        humidity = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(46, 2)];
-    }
     
     [self logToLocal:[@"扫描到设备:" stringByAppendingString:content]];
     
@@ -592,8 +588,6 @@ static dispatch_once_t onceToken;
         @"timestamp":timestamp,
         @"supportT":@(supportT),
         @"temperature":temperature,
-        @"supportH":@(supportH),
-        @"humidity":humidity,
     };
 }
 

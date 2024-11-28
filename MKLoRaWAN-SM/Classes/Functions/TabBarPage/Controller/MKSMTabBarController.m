@@ -255,6 +255,10 @@
 //        [self.view showCentralToast:@"Success"];
     } failedBlock:^(NSError * _Nonnull error) {
         [[MKHudManager share] hide];
+        //AA06无返回结果，所以此处强制性抛出通知
+        [[NSNotificationCenter defaultCenter] postNotificationName:@"mk_sm_receiveNoParkingCalibrationResultNotification"
+                                                            object:nil
+                                                          userInfo:@{@"result":@"0"}];
 //        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
     }];
 }

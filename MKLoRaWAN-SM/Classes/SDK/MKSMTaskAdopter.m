@@ -179,7 +179,7 @@ NSString *const mk_sm_contentKey = @"mk_sm_contentKey";
         resultDic = @{
             @"duration":alogorithms,
         };
-        operationID = mk_sm_taskReadParkingDetectionConfirmationDuationOperation;
+        operationID = mk_sm_taskReadParkingDetectionConfirmationDurationOperation;
     }else if ([cmd isEqualToString:@"43"]) {
         //读取停车检测阈值
         NSString *xAxis = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, 4)];
@@ -904,7 +904,7 @@ NSString *const mk_sm_contentKey = @"mk_sm_contentKey";
         operationID = mk_sm_taskConfigParkingDetectionCycleOperation;
     }else if ([cmd isEqualToString:@"42"]) {
         //配置停车检测确认周期
-        operationID = mk_sm_taskConfigParkingDetectionConfirmationDuationOperation;
+        operationID = mk_sm_taskConfigParkingDetectionConfirmationDurationOperation;
     }else if ([cmd isEqualToString:@"43"]) {
         //配置停车检测阈值
         operationID = mk_sm_taskConfigParkingDetectionThresholdOperation;

@@ -38,7 +38,7 @@ typedef NS_ENUM(NSInteger, mk_sm_taskOperationID) {
     mk_sm_taskReadParkingDetectionSensitivityOperation,     //读取停车检测灵敏度
     mk_sm_taskReadParkingDetectionAlogorithmsOperation,     //读取停车检测模式
     mk_sm_taskReadParkingDetectionCycleOperation,           //读取停车检测周期
-    mk_sm_taskReadParkingDetectionConfirmationDuationOperation,     //读取停车检测确认周期
+    mk_sm_taskReadParkingDetectionConfirmationDurationOperation,     //读取停车检测确认周期
     mk_sm_taskReadParkingDetectionThresholdOperation,       //读取停车检测阈值
     mk_sm_taskReadParkingSlotTypeOperation,                 //读取车位类型
     mk_sm_taskReadSelfCalibrationSwitchOperation,           //读取自校准功能开关
@@ -116,7 +116,7 @@ typedef NS_ENUM(NSInteger, mk_sm_taskOperationID) {
     mk_sm_taskConfigParkingDetectionSensitivityOperation,   //配置停车检测灵敏度
     mk_sm_taskConfigParkingDetectionAlogorithmsOperation,   //配置停车检测模式
     mk_sm_taskConfigParkingDetectionCycleOperation,         //配置停车检测周期
-    mk_sm_taskConfigParkingDetectionConfirmationDuationOperation,       //配置停车检测确认周期
+    mk_sm_taskConfigParkingDetectionConfirmationDurationOperation,       //配置停车检测确认周期
     mk_sm_taskConfigParkingDetectionThresholdOperation,     //配置停车检测阈值
     mk_sm_taskConfigParkingSlotTypeOperation,               //配置车位类型
     mk_sm_taskConfigSelfCalibrationSwitchOperation,         //配置自校准功能开关
