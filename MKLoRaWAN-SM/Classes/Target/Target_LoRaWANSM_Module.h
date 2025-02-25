@@ -1,5 +1,5 @@
 //
-//  Target_LoRaWANsm_Module.h
+//  Target_LoRaWANSM_Module.h
 //  MKLoRaWAN-SM_Example
 //
 //  Created by aa on 2024/6/7.
@@ -10,13 +10,13 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface Target_LoRaWANsm_Module : NSObject
+@interface Target_LoRaWANSM_Module : NSObject
 
 /// 扫描页面
-- (UIViewController *)Action_LoRaWANsm_Module_ScanController:(NSDictionary *)params;
+- (UIViewController *)Action_LoRaWANSM_Module_ScanController:(NSDictionary *)params;
 
 /// 关于页面
-- (UIViewController *)Action_LoRaWANsm_Module_AboutController:(NSDictionary *)params;
+- (UIViewController *)Action_LoRaWANSM_Module_AboutController:(NSDictionary *)params;
 
 @end
 
