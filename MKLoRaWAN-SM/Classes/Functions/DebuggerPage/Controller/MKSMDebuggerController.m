@@ -385,7 +385,7 @@ MKSMDebuggerCellDelegate>
     [headerView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(15.f);
         make.right.mas_equalTo(-15.f);
-        make.top.mas_equalTo(self.view.mas_safeAreaLayoutGuideTop);
+        make.top.equalTo(self.view).offset(kTopBarHeight);
         make.height.mas_equalTo(90.f);
     }];
     [self.view addSubview:self.tableView];
@@ -393,7 +393,7 @@ MKSMDebuggerCellDelegate>
         make.left.mas_equalTo(15.f);
         make.right.mas_equalTo(-15.f);
         make.top.mas_equalTo(headerView.mas_bottom);
-        make.bottom.mas_equalTo(self.view.mas_safeAreaLayoutGuideBottom);
+        make.bottom.equalTo(self.view).offset(-kSafeAreaHeight);
     }];
 }
 
