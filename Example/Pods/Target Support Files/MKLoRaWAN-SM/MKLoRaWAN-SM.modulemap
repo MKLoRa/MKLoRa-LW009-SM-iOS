@@ -1,6 +1,0 @@
-framework module MKLoRaWAN_SM {
-  umbrella header "MKLoRaWAN-SM-umbrella.h"
-
-  export *
-  module * { export * }
-}

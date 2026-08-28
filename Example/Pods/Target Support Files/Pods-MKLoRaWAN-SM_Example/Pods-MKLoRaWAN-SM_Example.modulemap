@@ -1,6 +1,0 @@
-framework module Pods_MKLoRaWAN_SM_Example {
-  umbrella header "Pods-MKLoRaWAN-SM_Example-umbrella.h"
-
-  export *
-  module * { export * }
-}
