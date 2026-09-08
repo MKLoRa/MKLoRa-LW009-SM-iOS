@@ -28,17 +28,35 @@
 
 #import "MKSMLoRaSettingModel.h"
 
+#import <MKIotDMApp/MKIDMLoginManager.h>
+#import <MKIotDMApp/MKIDMNetWorkRequest.h>
+#import <MKIotDMApp/MKIDMUrlDefinition.h>
+
+#import "MKSMConnectModel.h"
+#import "MKSMCreateLoRaDeviceModel.h"
+#import "MKSMDevEUICell.h"
+#import "MKSMLoRaSettingAccountCell.h"
+
 @interface MKSMLoRaSettingController ()<UITableViewDelegate,
 UITableViewDataSource,
 MKTextButtonCellDelegate,
 MKTextFieldCellDelegate,
 mk_textSwitchCellDelegate,
 MKLoRaAdvancedSettingCellDelegate,
-MKLoRaSettingCHCellDelegate>
+MKLoRaSettingCHCellDelegate,
+MKSMLoRaSettingAccountCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
 
 @property (nonatomic, strong)NSMutableArray *section0List;
+
+@property (nonatomic, strong)NSMutableArray *section1List;
+
+@property (nonatomic, strong)NSMutableArray *section5List;
+
+@property (nonatomic, strong)NSMutableArray *section6List;
+
+@property (nonatomic, strong)NSMutableArray *section7List;
 
 @property (nonatomic, strong)NSMutableArray *otaaDataList;
 
@@ -92,37 +110,49 @@ MKLoRaSettingCHCellDelegate>
 
 #pragma mark - super method
 - (void)rightButtonMethod {
-    [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
-    @weakify(self);
-    [self.dataModel configDataWithSucBlock:^{
-        @strongify(self);
-        [[MKHudManager share] hide];
-        [self.view showCentralToast:@"Success!"];
-    } failedBlock:^(NSError * _Nonnull error) {
-        @strongify(self);
-        [[MKHudManager share] hide];
-        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
-    }];
+    if (self.dataModel.platform == 0) {
+        //不需要跟服务器交互
+        [self saveDataToDevice];
+        return;
+    }
+    if (![MKIDMLoginManager sharedManager].isLoggedIn) {
+        //当前未登录，弹登录弹窗（带环境切换）
+        @weakify(self);
+        [[MKIDMLoginManager sharedManager] showLoginWithEnvFromViewController:self
+                                                                  completion:^{
+            @strongify(self);
+            // 登录成功，直接添加设备
+            [self addDeviceToCloud];
+        }];
+        return;
+    }
+    //已登录，直接添加设备
+    [self addDeviceToCloud];
 }
 
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (indexPath.section == 6) {
+        //Gateway EUI(Gateway ID)
+        MKTextFieldCellModel *cellModel = self.section7List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
+    }
     //底部需要高级设置
-    if (indexPath.section == 3) {
+    if (indexPath.section == 7) {
         //Advanced Setting
         return 80.f;
     }
-    if (indexPath.section == 4) {
+    if (indexPath.section == 8) {
         //CH
         MKLoRaSettingCHCellModel *cellModel = self.optionsList1[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
-    if (indexPath.section == 5) {
+    if (indexPath.section == 9) {
         //Duty-cycle
         MKTextSwitchCellModel *cellModel = self.optionsList2[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
-    if (indexPath.section == 6) {
+    if (indexPath.section == 10) {
         //DR For Join
         MKTextButtonCellModel *cellModel = self.optionsList3[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
@@ -131,7 +161,8 @@ MKLoRaSettingCHCellDelegate>
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
-    if (section == 0 || section == 2 || section == 7 || section == 12) {
+    if (section == 0 || section == 2 || section == 3 || section == 4
+        || section == 7 || section == 12 || section == 17) {
         return 10.f;
     }
     return 0.f;
@@ -150,9 +181,12 @@ MKLoRaSettingCHCellDelegate>
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     if (section == 0) {
-        return self.section0List.count;
+        return (self.dataModel.platform == 0 ? self.section0List.count : 0);
     }
     if (section == 1) {
+        if (self.dataModel.platform == 1) {
+            return 0;
+        }
         if (self.dataModel.modem == 1) {
             //ABP
             return self.abpDataList.count;
@@ -163,63 +197,78 @@ MKLoRaSettingCHCellDelegate>
         }
     }
     if (section == 2) {
+        //mokoDevEUI，只有当platform==1时才有
+        return (self.dataModel.platform == 1 ? self.section1List.count : 0);
+    }
+    if (section == 3) {
         return self.section2List.count;
     }
+    if (section == 4) {
+        //LoRaWAN Server Platform
+        return self.section5List.count;
+    }
+    if (section == 5) {
+        //Account
+        return ((self.dataModel.platform == 1 && [MKIDMLoginManager sharedManager].isLoggedIn) ? self.section6List.count : 0);
+    }
+    if (section == 6) {
+        //Gateway EUI(Gateway ID)
+        return (self.dataModel.platform == 1 ? self.section7List.count : 0);
+    }
     //存在高级设置选项
-    if (section == 3) {
+    if (section == 7) {
         return self.optionsList0.count;
     }
     if (!self.dataModel.advancedStatus) {
         //高级选项开关关闭状态
         return 0;
     }
-    if (section == 4) {
+    if (section == 8) {
         //CH
-        if (self.dataModel.region == 1 || self.dataModel.region == 5) {
+        if (self.dataModel.currentRegion == 1 || self.dataModel.currentRegion == 5) {
             //US915、AU915
             return self.optionsList1.count;
         }
         return 0;
     }
-    if (section == 5) {
+    if (section == 9) {
         //Duty-cycle
-        if (self.dataModel.region == 2 || self.dataModel.region == 6) {
+        if (self.dataModel.currentRegion == 2 || self.dataModel.currentRegion == 6) {
             //EU868,RU864
             return self.optionsList2.count;
         }
         return 0;
     }
-    if (section == 6) {
+    if (section == 10) {
         //DR For Join
-        if (self.dataModel.region == 2 || self.dataModel.region == 3 || self.dataModel.region == 4
-            || self.dataModel.region == 6) {
+        if (self.dataModel.currentRegion == 2 || self.dataModel.currentRegion == 3 || self.dataModel.currentRegion == 4
+            || self.dataModel.currentRegion == 6) {
             //EU868,KR920, IN865, RU864
             return self.optionsList3.count;
         }
         return 0;
     }
-    if (section == 7) {
+    if (section == 11) {
         //Uplink  Strategy
         return self.optionsList4.count;
     }
-    if (section == 8) {
+    if (section == 12) {
         //ADR
         return self.optionsList5.count;
     }
-    if (section == 9) {
+    if (section == 13) {
         //Transmissions
         return (self.dataModel.adrIsOn ? 0 : self.optionsList6.count);
     }
-    if (section == 10) {
+    if (section == 14) {
         //DR For Payload
         return (self.dataModel.adrIsOn ? 0 : self.optionsList7.count);
     }
-    if (section == 11) {
+    if (section == 15) {
         //Max retransmission times
         return 0;
-//        return ((self.dataModel.messageType == 0) ? 0 : self.optionsList8.count);
     }
-    if (section == 12) {
+    if (section == 16) {
         //ADR_ACK_LIMIT、ADR_ACK_DELAY
         return self.optionsList9.count;
     }
@@ -243,68 +292,95 @@ MKLoRaSettingCHCellDelegate>
         return cell;
     }
     if (indexPath.section == 2) {
-        //Region/Subnet、Device Type、Message Type
+        //mokoDevEUI
+        MKSMDevEUICell *cell = [MKSMDevEUICell initCellWithTableView:tableView];
+        cell.dataModel = self.section1List[indexPath.row];
+        return cell;
+    }
+    if (indexPath.section == 3) {
+        //Region/Subnet
         MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
         cell.dataModel = self.section2List[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    if (indexPath.section == 3) {
+    if (indexPath.section == 4) {
+        //LoRaWAN Server Platform
+        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        cell.dataModel = self.section5List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    if (indexPath.section == 5) {
+        //Account
+        MKSMLoRaSettingAccountCell *cell = [MKSMLoRaSettingAccountCell initCellWithTableView:tableView];
+        cell.dataModel = self.section6List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    if (indexPath.section == 6) {
+        //Gateway EUI(Gateway ID)
+        MKTextFieldCell *cell = [MKTextFieldCell initCellWithTableView:tableView];
+        cell.dataModel = self.section7List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    if (indexPath.section == 7) {
         //Advanced Setting(Optional)
         MKLoRaAdvancedSettingCell *cell = [MKLoRaAdvancedSettingCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList0[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    if (indexPath.section == 4) {
+    if (indexPath.section == 8) {
         //CH
         MKLoRaSettingCHCell *cell = [MKLoRaSettingCHCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList1[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    if (indexPath.section == 5) {
+    if (indexPath.section == 9) {
         //Duty-cycle
         MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList2[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    if (indexPath.section == 6) {
+    if (indexPath.section == 10) {
         //DR For Join
         MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList3[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    if (indexPath.section == 7) {
+    if (indexPath.section == 11) {
         //Uplink  Strategy
         MKNormalTextCell *cell = [MKNormalTextCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList4[indexPath.row];
         return cell;
     }
-    if (indexPath.section == 8) {
+    if (indexPath.section == 12) {
         //ADR
         MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList5[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    if (indexPath.section == 9) {
+    if (indexPath.section == 13) {
         //Transmissions
         MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList6[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    if (indexPath.section == 10) {
+    if (indexPath.section == 14) {
         //DR For Payload
         MKLoRaSettingCHCell *cell = [MKLoRaSettingCHCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList7[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    if (indexPath.section == 11) {
+    if (indexPath.section == 15) {
         //Max retransmission times
         MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
         cell.dataModel = self.optionsList8[indexPath.row];
@@ -344,6 +420,20 @@ MKLoRaSettingCHCellDelegate>
         }
         return;
     }
+    if (index == 2) {
+        //LoRaWAN Server Platform
+        self.dataModel.platform = dataListIndex;
+        MKTextButtonCellModel *platModel = self.section5List[0];
+        platModel.dataListIndex = dataListIndex;
+
+        MKTextButtonCellModel *regionModel = self.section2List[0];
+        regionModel.dataList = [self.dataModel RegionList];
+        regionModel.dataListIndex = 1;
+        self.dataModel.region = 1;
+
+        [self.tableView reloadData];
+        return;
+    }
     if (index == 3) {
         //message type
         self.dataModel.messageType = dataListIndex;
@@ -354,7 +444,7 @@ MKLoRaSettingCHCellDelegate>
             return;
         }
         //高级设置开关状态打开,Max retransmission times: 数据重传次数，当message type设置为 confirmed 时，此项才显示，否则隐藏
-        [self.tableView mk_reloadSection:11 withRowAnimation:UITableViewRowAnimationNone];
+        [self.tableView mk_reloadSection:15 withRowAnimation:UITableViewRowAnimationNone];
         return;
         
     }
@@ -402,6 +492,13 @@ MKLoRaSettingCHCellDelegate>
         self.dataModel.ackDelay = value;
         MKTextFieldCellModel *cellModel = self.optionsList9[1];
         cellModel.textFieldValue = self.dataModel.ackDelay;
+        return;
+    }
+    if (index == 8) {
+        //Gateway EUI(Gateway ID)
+        self.dataModel.gatewayEUI = value;
+        MKTextFieldCellModel *cellModel = self.section7List[0];
+        cellModel.textFieldValue = value;
         return;
     }
     MKTextFieldCellModel *abpDataModel = self.abpDataList[index];
@@ -488,7 +585,7 @@ MKLoRaSettingCHCellDelegate>
         }
         cellModel.chLowIndex = [self getCurrentDRLIndex];
         
-        [self.tableView mk_reloadSection:10 withRowAnimation:UITableViewRowAnimationNone];
+        [self.tableView mk_reloadSection:14 withRowAnimation:UITableViewRowAnimationNone];
         return;
     }
 }
@@ -521,9 +618,20 @@ MKLoRaSettingCHCellDelegate>
         }
         cellModel.chHighIndex = [self getCurrentDRHIndex];
         
-        [self.tableView mk_reloadSection:10 withRowAnimation:UITableViewRowAnimationNone];
+        [self.tableView mk_reloadSection:14 withRowAnimation:UITableViewRowAnimationNone];
         return;
     }
+}
+
+#pragma mark - MKSMLoRaSettingAccountCellDelegate
+- (void)sm_loRaSettingAccountCell_logoutBtnPressed {
+    @weakify(self);
+    [[MKIDMLoginManager sharedManager] showExitAlertFromViewController:self
+                                                          completion:^{
+        @strongify(self);
+        // 退出完成，刷新 Account section
+        [self.tableView mk_reloadSection:5 withRowAnimation:UITableViewRowAnimationNone];
+    }];
 }
 
 #pragma mark - MKLoRaAdvancedSettingCellDelegate
@@ -534,7 +642,7 @@ MKLoRaSettingCHCellDelegate>
     
     [self.headerList removeAllObjects];
     
-    NSInteger sections = (self.dataModel.advancedStatus ? 13 : 4);
+    NSInteger sections = (self.dataModel.advancedStatus ? 17 : 8);
     for (NSInteger i = 0; i < sections; i ++) {
         MKTableSectionLineHeaderModel *headerModel = [[MKTableSectionLineHeaderModel alloc] init];
         [self.headerList addObject:headerModel];
@@ -544,6 +652,51 @@ MKLoRaSettingCHCellDelegate>
 }
 
 #pragma mark - interface
+
+- (void)addDeviceToCloud {
+    [[MKHudManager share] showHUDWithTitle:@"Loading..." inView:self.view isPenetration:NO];
+
+    MKSMCreateLoRaDeviceModel *createModel = [[MKSMCreateLoRaDeviceModel alloc] init];
+    createModel.macAddress = [MKSMConnectModel shared].macAddress;
+    createModel.gwId = self.dataModel.gatewayEUI;
+    createModel.region = self.dataModel.region;
+    createModel.username = [MKIDMLoginManager sharedManager].userInfo[@"username"];
+
+    NSDictionary *params = [createModel params];
+    if (ValidStr(params[@"error"])) {
+        [[MKHudManager share] hide];
+        [self.view showCentralToast:params[@"error"]];
+        return;
+    }
+
+    NSString *urlString = MKIDMRequstUrl(@"/mqtt/lora/createLoraFromApp");
+
+    [[MKIDMNetWorkRequest shared] POST:urlString
+                            parameters:params
+                          successBlock:^(id returnData) {
+        [[MKHudManager share] hide];
+        [self saveDataToDevice];
+    }
+                          failureBlock:^(NSError *error) {
+        [[MKHudManager share] hide];
+        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+    }];
+}
+
+- (void)saveDataToDevice {
+    [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
+    @weakify(self);
+    [self.dataModel configDataWithSucBlock:^{
+        @strongify(self);
+        [[MKHudManager share] hide];
+        [self.view showCentralToast:@"Success!"];
+    } failedBlock:^(NSError * _Nonnull error) {
+        @strongify(self);
+        [[MKHudManager share] hide];
+        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+    }];
+}
+
 - (void)readDatasFromDevice {
     [[MKHudManager share] showHUDWithTitle:@"Reading..." inView:self.view isPenetration:NO];
     @weakify(self);
@@ -595,14 +748,18 @@ MKLoRaSettingCHCellDelegate>
     [self loadSection0Datas];
     [self loadABPDatas];
     [self loadOTAADatas];
+    [self loadSection1Datas];
     [self loadSection2Datas];
-    
+    [self loadSection5Datas];
+    [self loadSection6Datas];
+    [self loadSection7Datas];
+
     if (!self.dataModel.needAdvanceSetting) {
-        for (NSInteger i = 0; i < 3; i ++) {
+        for (NSInteger i = 0; i < 7; i ++) {
             MKTableSectionLineHeaderModel *headerModel = [[MKTableSectionLineHeaderModel alloc] init];
             [self.headerList addObject:headerModel];
         }
-        
+
         [self.tableView reloadData];
         return;
     }
@@ -616,9 +773,9 @@ MKLoRaSettingCHCellDelegate>
     [self loadOptionsList7];
     [self loadOptionsList8];
     [self loadOptionsList9];
-    
+
     //底部需要高级设置
-    NSInteger sections = (self.dataModel.advancedStatus ? 13 : 4);
+    NSInteger sections = (self.dataModel.advancedStatus ? 17 : 8);
     for (NSInteger i = 0; i < sections; i ++) {
         MKTableSectionLineHeaderModel *headerModel = [[MKTableSectionLineHeaderModel alloc] init];
         [self.headerList addObject:headerModel];
@@ -739,6 +896,43 @@ MKLoRaSettingCHCellDelegate>
 //    messageModel.buttonLabelFont = MKFont(13.f);
 //    messageModel.dataListIndex = self.dataModel.messageType;
 //    [self.section2List addObject:messageModel];
+}
+
+- (void)loadSection1Datas {
+    MKSMDevEUICellModel *cellModel = [[MKSMDevEUICellModel alloc] init];
+    NSString *macAddress = [[MKSMConnectModel shared].macAddress stringByReplacingOccurrencesOfString:@":" withString:@""];
+    NSString *eui = [NSString stringWithFormat:@"%@%@%@",[macAddress substringToIndex:6],@"FFFF",[macAddress substringFromIndex:6]];
+    cellModel.devEUI = [eui uppercaseString];
+    [self.section1List addObject:cellModel];
+}
+
+- (void)loadSection5Datas {
+    MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
+    cellModel.index = 2;
+    cellModel.msg = @"LoRaWAN Server Platform";
+    cellModel.msgFont = MKFont(12.f);
+    cellModel.dataList = @[@"Third Party NS",@"MOKO IoT DM"];
+    cellModel.buttonLabelFont = MKFont(12.f);
+    cellModel.dataListIndex = self.dataModel.platform;
+    [self.section5List addObject:cellModel];
+}
+
+- (void)loadSection6Datas {
+    MKSMLoRaSettingAccountCellModel *cellModel = [[MKSMLoRaSettingAccountCellModel alloc] init];
+    cellModel.account = [MKIDMLoginManager sharedManager].userInfo[@"username"];
+    [self.section6List addObject:cellModel];
+}
+
+- (void)loadSection7Datas {
+    MKTextFieldCellModel *cellModel1 = [[MKTextFieldCellModel alloc] init];
+    cellModel1.index = 8;
+    cellModel1.msg = @"Gateway EUI(Gateway ID)";
+    cellModel1.textFieldType = mk_hexCharOnly;
+    cellModel1.textPlaceholder = @"8 Bytes";
+    cellModel1.maxLength = 16;
+    cellModel1.textFieldValue = self.dataModel.gatewayEUI;
+    cellModel1.noteMsg = @"*The server address, up port and down port vaule can be found in \"MOKO IoT DM Guide\" document    \n\n*Only UDP Packet forwarder protocol is available for gateway quick registration.";
+    [self.section7List addObject:cellModel1];
 }
 
 #pragma mark - 加载底部列表
@@ -943,6 +1137,34 @@ MKLoRaSettingCHCellDelegate>
         _section2List = [NSMutableArray array];
     }
     return _section2List;
+}
+
+- (NSMutableArray *)section1List {
+    if (!_section1List) {
+        _section1List = [NSMutableArray array];
+    }
+    return _section1List;
+}
+
+- (NSMutableArray *)section5List {
+    if (!_section5List) {
+        _section5List = [NSMutableArray array];
+    }
+    return _section5List;
+}
+
+- (NSMutableArray *)section6List {
+    if (!_section6List) {
+        _section6List = [NSMutableArray array];
+    }
+    return _section6List;
+}
+
+- (NSMutableArray *)section7List {
+    if (!_section7List) {
+        _section7List = [NSMutableArray array];
+    }
+    return _section7List;
 }
 
 - (MKSMLoRaSettingModel *)dataModel {

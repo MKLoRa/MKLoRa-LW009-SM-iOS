@@ -446,6 +446,13 @@ PODS:
     - MJRefresh (~> 3.7.5)
     - MKBaseModuleLibrary
     - MKCustomUIModule/View/MKTextField
+  - MKIotDMApp/LoginManager (0.1.0):
+    - HHTransition
+    - MKIotDMApp/Network
+    - MLInputDodger
+  - MKIotDMApp/Network (0.1.0):
+    - MKBaseModuleLibrary
+    - MKCustomUIModule
   - MKLoRaWAN-SM (0.1.0):
     - MKLoRaWAN-SM/ConnectModule (= 0.1.0)
     - MKLoRaWAN-SM/CTMediator (= 0.1.0)
@@ -470,28 +477,31 @@ PODS:
     - HHTransition
     - MKBaseModuleLibrary
     - MKCustomUIModule
+    - MKIotDMApp/LoginManager
     - MKLoRaWAN-SM/ConnectModule
     - MKLoRaWAN-SM/CTMediator
     - MKLoRaWAN-SM/DatabaseManager
     - MKLoRaWAN-SM/Expand
     - MKLoRaWAN-SM/SDK
     - MLInputDodger
-    - NordicDFU
+    - NordicDFU (= 4.16.0)
   - MKLoRaWAN-SM/SDK (0.1.0):
     - MKBaseBleModule
   - MKLoRaWAN-SM/Target (0.1.0):
     - MKLoRaWAN-SM/Functions
   - MLInputDodger (1.5.2)
-  - NordicDFU (4.17.0):
-    - ZIPFoundation (= 0.9.20)
+  - NordicDFU (4.16.0):
+    - ZIPFoundation (= 0.9.19)
   - SSZipArchive (2.4.3)
   - Toast (4.1.1)
-  - ZIPFoundation (0.9.20)
+  - ZIPFoundation (0.9.19)
 
 DEPENDENCIES:
   - MKLoRaWAN-SM (from `../`)
 
 SPEC REPOS:
+  https://github.com/lovexiaoxia/MOKO-Specs.git:
+    - MKIotDMApp
   trunk:
     - CircleProgressBar
     - CTMediator
@@ -524,13 +534,14 @@ SPEC CHECKSUMS:
   MKBaseBleModule: 15aa067c4e408a473e025b1a768ebce00a7e5949
   MKBaseModuleLibrary: b57331db53cebd9c822ce5881ee84429088dc995
   MKCustomUIModule: 6304b13cf253c678c46bb6e1ec3bd2c3bb0f0a37
-  MKLoRaWAN-SM: 5505d3f7e178e4c2966073e560b7d5345e8a592f
+  MKIotDMApp: 9b9e0ec6f10ce220384a82b0eaf1607be488c209
+  MKLoRaWAN-SM: f5c7a1d9ca30ddfe77fff9c44582438677a5344d
   MLInputDodger: 79a0e420a80d0d3bba122bf2639603cc76609ba8
-  NordicDFU: a9b14cc3f36c85f9056182d9e8f5ec2ada0d2156
+  NordicDFU: 116a4ec458945889f8e0e71759e03b23c39c3482
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   Toast: 1f5ea13423a1e6674c4abdac5be53587ae481c4e
-  ZIPFoundation: dfd3d681c4053ff7e2f7350bc4e53b5dba3f5351
+  ZIPFoundation: b8c29ea7ae353b309bc810586181fd073cb3312c
 
-PODFILE CHECKSUM: 357917f6df701a239936e069a6ef882d86a888ee
+PODFILE CHECKSUM: 06e08fabae0c9379a127cd6545ddb9fdbbc0edee
 
 COCOAPODS: 1.16.2
