@@ -446,34 +446,34 @@ PODS:
     - MJRefresh (~> 3.7.5)
     - MKBaseModuleLibrary
     - MKCustomUIModule/View/MKTextField
-  - MKIotDMApp/LoginManager (0.1.0):
+  - MKIotDMApp/LoginManager (0.1.2):
     - HHTransition
     - MKIotDMApp/Network
     - MLInputDodger
-  - MKIotDMApp/Network (0.1.0):
+  - MKIotDMApp/Network (0.1.2):
     - MKBaseModuleLibrary
     - MKCustomUIModule
-  - MKLoRaWAN-SM (0.1.0):
-    - MKLoRaWAN-SM/ConnectModule (= 0.1.0)
-    - MKLoRaWAN-SM/CTMediator (= 0.1.0)
-    - MKLoRaWAN-SM/DatabaseManager (= 0.1.0)
-    - MKLoRaWAN-SM/Expand (= 0.1.0)
-    - MKLoRaWAN-SM/Functions (= 0.1.0)
-    - MKLoRaWAN-SM/SDK (= 0.1.0)
-    - MKLoRaWAN-SM/Target (= 0.1.0)
-  - MKLoRaWAN-SM/ConnectModule (0.1.0):
+  - MKLoRaWAN-SM (0.1.1):
+    - MKLoRaWAN-SM/ConnectModule (= 0.1.1)
+    - MKLoRaWAN-SM/CTMediator (= 0.1.1)
+    - MKLoRaWAN-SM/DatabaseManager (= 0.1.1)
+    - MKLoRaWAN-SM/Expand (= 0.1.1)
+    - MKLoRaWAN-SM/Functions (= 0.1.1)
+    - MKLoRaWAN-SM/SDK (= 0.1.1)
+    - MKLoRaWAN-SM/Target (= 0.1.1)
+  - MKLoRaWAN-SM/ConnectModule (0.1.1):
     - MKBaseModuleLibrary
     - MKLoRaWAN-SM/SDK
-  - MKLoRaWAN-SM/CTMediator (0.1.0):
+  - MKLoRaWAN-SM/CTMediator (0.1.1):
     - CTMediator
     - MKBaseModuleLibrary
-  - MKLoRaWAN-SM/DatabaseManager (0.1.0):
+  - MKLoRaWAN-SM/DatabaseManager (0.1.1):
     - FMDB
     - MKBaseModuleLibrary
-  - MKLoRaWAN-SM/Expand (0.1.0):
+  - MKLoRaWAN-SM/Expand (0.1.1):
     - MKBaseModuleLibrary
     - MKCustomUIModule
-  - MKLoRaWAN-SM/Functions (0.1.0):
+  - MKLoRaWAN-SM/Functions (0.1.1):
     - HHTransition
     - MKBaseModuleLibrary
     - MKCustomUIModule
@@ -485,9 +485,9 @@ PODS:
     - MKLoRaWAN-SM/SDK
     - MLInputDodger
     - NordicDFU (= 4.16.0)
-  - MKLoRaWAN-SM/SDK (0.1.0):
+  - MKLoRaWAN-SM/SDK (0.1.1):
     - MKBaseBleModule
-  - MKLoRaWAN-SM/Target (0.1.0):
+  - MKLoRaWAN-SM/Target (0.1.1):
     - MKLoRaWAN-SM/Functions
   - MLInputDodger (1.5.2)
   - NordicDFU (4.16.0):
@@ -534,8 +534,8 @@ SPEC CHECKSUMS:
   MKBaseBleModule: 15aa067c4e408a473e025b1a768ebce00a7e5949
   MKBaseModuleLibrary: b57331db53cebd9c822ce5881ee84429088dc995
   MKCustomUIModule: 6304b13cf253c678c46bb6e1ec3bd2c3bb0f0a37
-  MKIotDMApp: 9b9e0ec6f10ce220384a82b0eaf1607be488c209
-  MKLoRaWAN-SM: f5c7a1d9ca30ddfe77fff9c44582438677a5344d
+  MKIotDMApp: 2b53434ec0dc58d264a1fa5b3ba2ab6fa0c68688
+  MKLoRaWAN-SM: 98e914b4234a94bbd522d84dde081d4a74658e57
   MLInputDodger: 79a0e420a80d0d3bba122bf2639603cc76609ba8
   NordicDFU: 116a4ec458945889f8e0e71759e03b23c39c3482
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
