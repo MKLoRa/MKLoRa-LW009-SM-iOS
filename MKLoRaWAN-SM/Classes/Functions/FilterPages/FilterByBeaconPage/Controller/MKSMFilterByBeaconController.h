@@ -6,7 +6,7 @@
 //  Copyright © 2024 aadyx2007@163.com. All rights reserved.
 //
 
-#import <MKBaseModuleLibrary/MKBaseViewController.h>
+#import "MKBaseViewController.h"
 
 #import "MKSMFilterByBeaconDefines.h"
 
