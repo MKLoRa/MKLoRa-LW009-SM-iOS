@@ -13,15 +13,127 @@
 #import "MKSMInterface.h"
 #import "MKSMInterface+MKSMConfig.h"
 
+#import "MKFilterByMacController.h"
+#import "MKFilterByAdvNameController.h"
+#import "MKSMFilterByRawDataController.h"
+#import "MKSMFilterByMacModel.h"
+#import "MKSMFilterByAdvNameModel.h"
+
 @interface MKSMBleFixDataModel ()
 
 @property (nonatomic, strong)dispatch_queue_t readQueue;
 
 @property (nonatomic, strong)dispatch_semaphore_t semaphore;
 
+/// SM 硬件不支持 Bluetooth Fix Mechanism / PHY 配置，保持默认值
+@property (nonatomic, assign, readwrite) NSInteger priority;
+@property (nonatomic, assign, readwrite) NSInteger phy;
+
 @end
 
 @implementation MKSMBleFixDataModel
+
+@synthesize pageTitle = _pageTitle;
+@synthesize saveIconName = _saveIconName;
+@synthesize timeout = _timeout;
+@synthesize number = _number;
+@synthesize rssi = _rssi;
+@synthesize relationship = _relationship;
+
+- (instancetype)init {
+    self = [super init];
+    if (self) {
+        _pageTitle = @"Bluetooth Filter Settings";
+        _saveIconName = @"sm_slotSaveIcon";
+        _priority = 0;  // Time Priority
+        _phy = 0;       // 1M PHY(BLE 4.x)
+    }
+    return self;
+}
+
+#pragma mark - MKFilterBleFixProtocol
+
+- (void)timeoutTextFieldValueChanged:(NSString *)value {
+    self.timeout = value;
+}
+
+- (void)numberOfMACTextFieldValueChanged:(NSString *)value {
+    self.number = value;
+}
+
+- (NSArray<NSString *> *)priorityDataList {
+    return @[@"Time Priority", @"RSSI Priority"];
+}
+
+- (NSArray<NSString *> *)phyDataList {
+    return @[@"1M PHY(BLE 4.x)",
+             @"1M PHY(BLE 5)",
+             @"1M PHY(BLE 4.x+BLE 5)",
+             @"Coded PHY(BLE 5)"];
+}
+
+- (NSArray<NSString *> *)relationshipDataList {
+    return @[@"Null",
+             @"Only MAC",
+             @"Only ADV Name",
+             @"Only Raw Data",
+             @"ADV Name & Raw Data",
+             @"MAC & ADV Name & Raw Data",
+             @"ADV Name | Raw Data"];
+}
+
+- (void)priorityChanged:(NSInteger)dataListIndex {
+    // SM 硬件暂不支持 Bluetooth Fix Mechanism 配置
+    self.priority = dataListIndex;
+}
+
+- (void)phyChanged:(NSInteger)dataListIndex {
+    // SM 硬件暂不支持 PHY 配置
+    self.phy = dataListIndex;
+}
+
+- (void)rssiSliderValueChanged:(NSInteger)value {
+    self.rssi = value;
+}
+
+- (void)relationshipChanged:(NSInteger)dataListIndex {
+    self.relationship = dataListIndex;
+}
+
+- (void)pushFilterByMACControllerWithNav:(UINavigationController *)nav {
+    MKFilterByMacController *vc = [[MKFilterByMacController alloc] init];
+    MKSMFilterByMacModel *model = [[MKSMFilterByMacModel alloc] init];
+    model.pageTitle = @"Filter by MAC";
+    vc.protocol = model;
+    [nav pushViewController:vc animated:YES];
+}
+
+- (void)pushFilterByAdvNameControllerWithNav:(UINavigationController *)nav {
+    MKFilterByAdvNameController *vc = [[MKFilterByAdvNameController alloc] init];
+    MKSMFilterByAdvNameModel *model = [[MKSMFilterByAdvNameModel alloc] init];
+    model.pageTitle = @"Filter by ADV Name";
+    vc.protocol = model;
+    [nav pushViewController:vc animated:YES];
+}
+
+- (void)pushFilterByRawDataControllerWithNav:(UINavigationController *)nav {
+    MKSMFilterByRawDataController *vc = [[MKSMFilterByRawDataController alloc] init];
+    [nav pushViewController:vc animated:YES];
+}
+
+- (BOOL)hasPayloadContentsSection {
+    return NO;
+}
+
+- (NSString *)payloadContentsTitle {
+    return @"";
+}
+
+- (void)pushPayloadContentsControllerWithNav:(UINavigationController *)nav {
+    // SM 暂不支持 Report Contents Selection
+}
+
+#pragma mark - 读写设备
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{
@@ -80,6 +192,7 @@
 }
 
 #pragma mark - interface
+
 - (BOOL)readBlePositioningTimeout {
     __block BOOL success = NO;
     [MKSMInterface sm_readBlePositioningTimeoutWithSucBlock:^(id  _Nonnull returnData) {
@@ -181,6 +294,7 @@
 }
 
 #pragma mark - private method
+
 - (void)operationFailedBlockWithMsg:(NSString *)msg block:(void (^)(NSError *error))block {
     moko_dispatch_main_safe(^{
         NSError *error = [[NSError alloc] initWithDomain:@"BleFixParams"
@@ -204,6 +318,7 @@
 }
 
 #pragma mark - getter
+
 - (dispatch_semaphore_t)semaphore {
     if (!_semaphore) {
         _semaphore = dispatch_semaphore_create(0);

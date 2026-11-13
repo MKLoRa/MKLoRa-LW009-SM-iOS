@@ -9,8 +9,28 @@
 #import "MKSMFilterByRawDataModel.h"
 
 #import "MKMacroDefines.h"
+#import "MKBaseTableView.h"
 
 #import "MKSMInterface.h"
+#import "MKSMInterface+MKSMConfig.h"
+
+#import "MKFilterByBeaconController.h"
+#import "MKFilterByBXPButtonController.h"
+#import "MKFilterByBXPTagController.h"
+#import "MKFilterByOtherController.h"
+#import "MKFilterByPirController.h"
+#import "MKFilterByTLMController.h"
+#import "MKFilterByUIDController.h"
+#import "MKFilterByURLController.h"
+
+#import "MKSMFilterByBeaconModel.h"
+#import "MKSMFilterByBXPButtonModel.h"
+#import "MKSMFilterByBXPTagModel.h"
+#import "MKSMFilterByOtherModel.h"
+#import "MKSMFilterByPirModel.h"
+#import "MKSMFilterByTLMModel.h"
+#import "MKSMFilterByUIDModel.h"
+#import "MKSMFilterByURLModel.h"
 
 @interface MKSMFilterByRawDataModel ()
 
@@ -21,6 +41,103 @@
 @end
 
 @implementation MKSMFilterByRawDataModel
+
+@synthesize pageTitle = _pageTitle;
+
+- (instancetype)init {
+    self = [super init];
+    if (self) {
+        _pageTitle = @"Filter by Raw Data";
+        // SM 硬件不支持 TOF / NanoBeacon 原始数据过滤，保持 NO
+        _tof = NO;
+        _nanoBeacon = NO;
+    }
+    return self;
+}
+
+#pragma mark - MKFilterByRawDataProtocol
+
+- (NSArray<NSNumber *> *)supportedRawDataTypesForSection2 {
+    return @[@(mk_filterByRawDataType_BXPButton),
+             @(mk_filterByRawDataType_BXPTag),
+             @(mk_filterByRawDataType_PIR),
+             @(mk_filterByRawDataType_Other)];
+}
+
+- (void)pushFilterControllerForRawType:(mk_filterByRawDataType)rawType
+                          navController:(UINavigationController *)navController {
+    switch (rawType) {
+        case mk_filterByRawDataType_BXPButton: {
+            MKFilterByBXPButtonController *vc = [[MKFilterByBXPButtonController alloc] init];
+            MKSMFilterByBXPButtonModel *model = [[MKSMFilterByBXPButtonModel alloc] init];
+            model.pageTitle = @"BXP-Button Filter";
+            vc.protocol = model;
+            [navController pushViewController:vc animated:YES];
+            break;
+        }
+        case mk_filterByRawDataType_BXPTag: {
+            MKFilterByBXPTagController *vc = [[MKFilterByBXPTagController alloc] init];
+            MKSMFilterByBXPTagModel *model = [[MKSMFilterByBXPTagModel alloc] init];
+            model.pageTitle = @"BXP-T&S";
+            vc.protocol = model;
+            [navController pushViewController:vc animated:YES];
+            break;
+        }
+        case mk_filterByRawDataType_PIR: {
+            MKFilterByPirController *vc = [[MKFilterByPirController alloc] init];
+            MKSMFilterByPirModel *model = [[MKSMFilterByPirModel alloc] init];
+            model.pageTitle = @"MK-PIR Filter";
+            vc.protocol = model;
+            [navController pushViewController:vc animated:YES];
+            break;
+        }
+        case mk_filterByRawDataType_Other: {
+            MKFilterByOtherController *vc = [[MKFilterByOtherController alloc] init];
+            MKSMFilterByOtherModel *model = [[MKSMFilterByOtherModel alloc] init];
+            model.pageTitle = @"Other Type Filter";
+            vc.protocol = model;
+            [navController pushViewController:vc animated:YES];
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+- (void)configBXPDeviceInfoStatus:(BOOL)isOn
+                         sucBlock:(void (^)(void))sucBlock
+                      failedBlock:(void (^)(NSError *error))failedBlock {
+    [MKSMInterface sm_configFilterByBXPDeviceInfoStatus:isOn sucBlock:^{
+        self.bxpDeviceInfo = isOn;
+        if (sucBlock) sucBlock();
+    } failedBlock:^(NSError * _Nonnull error) {
+        if (failedBlock) failedBlock(error);
+    }];
+}
+
+- (void)configBXPAccStatus:(BOOL)isOn
+                  sucBlock:(void (^)(void))sucBlock
+               failedBlock:(void (^)(NSError *error))failedBlock {
+    [MKSMInterface sm_configBXPAccFilterStatus:isOn sucBlock:^{
+        self.bxpAcc = isOn;
+        if (sucBlock) sucBlock();
+    } failedBlock:^(NSError * _Nonnull error) {
+        if (failedBlock) failedBlock(error);
+    }];
+}
+
+- (void)configBXPTHStatus:(BOOL)isOn
+                 sucBlock:(void (^)(void))sucBlock
+              failedBlock:(void (^)(NSError *error))failedBlock {
+    [MKSMInterface sm_configBXPTHFilterStatus:isOn sucBlock:^{
+        self.bxpTH = isOn;
+        if (sucBlock) sucBlock();
+    } failedBlock:^(NSError * _Nonnull error) {
+        if (failedBlock) failedBlock(error);
+    }];
+}
+
+#pragma mark - 读写设备
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{
@@ -54,6 +171,7 @@
         self.bxpTag = [returnData[@"result"][@"bxp_tag"] boolValue];
         self.pir = [returnData[@"result"][@"pir"] boolValue];
         self.other = [returnData[@"result"][@"other"] boolValue];
+        // tof / nanoBeacon SM 硬件不支持，保持默认 NO
         dispatch_semaphore_signal(self.semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.semaphore);
@@ -63,6 +181,7 @@
 }
 
 #pragma mark - private method
+
 - (void)operationFailedBlockWithMsg:(NSString *)msg block:(void (^)(NSError *error))block {
     moko_dispatch_main_safe(^{
         NSError *error = [[NSError alloc] initWithDomain:@"FilterByRawDataParams"
@@ -73,6 +192,7 @@
 }
 
 #pragma mark - getter
+
 - (dispatch_semaphore_t)semaphore {
     if (!_semaphore) {
         _semaphore = dispatch_semaphore_create(0);
