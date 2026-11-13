@@ -31,6 +31,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSMFilterByOtherModel : NSObject
 
+@property (nonatomic, copy)NSString *pageTitle;
+
 @property (nonatomic, assign)BOOL isOn;
 
 /*

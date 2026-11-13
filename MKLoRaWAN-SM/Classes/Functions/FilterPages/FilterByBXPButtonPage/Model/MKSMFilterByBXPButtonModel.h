@@ -12,6 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSMFilterByBXPButtonModel : NSObject
 
+@property (nonatomic, copy)NSString *pageTitle;
+
 @property (nonatomic, assign)BOOL isOn;
 
 @property (nonatomic, assign)BOOL singlePress;

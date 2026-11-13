@@ -24,11 +24,11 @@
 @implementation MKSMFilterByBeaconModel
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
-    if (self.pageType == mk_sm_filterByBeaconPageType_beacon) {
+    if (self.pageType == mk_filterByBeaconPageType_beacon) {
         [self readBeaconDataWithSucBlock:sucBlock failedBlock:failedBlock];
         return;
     }
-    if (self.pageType == mk_sm_filterByBeaconPageType_bxpBeacon) {
+    if (self.pageType == mk_filterByBeaconPageType_bxpBeacon) {
         [self readBXPBeaconDataWithSucBlock:sucBlock failedBlock:failedBlock];
         return;
     }
@@ -40,11 +40,11 @@
 }
 
 - (void)configDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
-    if (self.pageType == mk_sm_filterByBeaconPageType_beacon) {
+    if (self.pageType == mk_filterByBeaconPageType_beacon) {
         [self configBeaconDataWithSucBlock:sucBlock failedBlock:failedBlock];
         return;
     }
-    if (self.pageType == mk_sm_filterByBeaconPageType_bxpBeacon) {
+    if (self.pageType == mk_filterByBeaconPageType_bxpBeacon) {
         [self configBXPBeaconDataWithSucBlock:sucBlock failedBlock:failedBlock];
         return;
     }

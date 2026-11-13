@@ -12,6 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSMFilterByPirModel : NSObject
 
+@property (nonatomic, copy)NSString *pageTitle;
+
 @property (nonatomic, assign)BOOL isOn;
 
 /// 0:Low delay     1:Medium delay      2:High delay   3:All
