@@ -7,11 +7,11 @@
 //
 
 #import <Foundation/Foundation.h>
-#import "MKFilterBleFixProtocol.h"
+#import "MKSMFilterBleFixProtocol.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSMBleFixDataModel : NSObject <MKFilterBleFixProtocol>
+@interface MKSMBleFixDataModel : NSObject <MKSMFilterBleFixProtocol>
 
 @end
 

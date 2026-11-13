@@ -7,11 +7,11 @@
 //
 
 #import <Foundation/Foundation.h>
-#import "MKFilterByRawDataProtocol.h"
+#import "MKSMFilterByRawDataProtocol.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSMFilterByRawDataModel : NSObject <MKFilterByRawDataProtocol>
+@interface MKSMFilterByRawDataModel : NSObject <MKSMFilterByRawDataProtocol>
 
 @end
 
