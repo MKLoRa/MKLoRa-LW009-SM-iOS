@@ -25,10 +25,6 @@
 
 @property (nonatomic, strong)dispatch_semaphore_t semaphore;
 
-/// SM 硬件不支持 Bluetooth Fix Mechanism / PHY 配置，保持默认值
-@property (nonatomic, assign, readwrite) NSInteger priority;
-@property (nonatomic, assign, readwrite) NSInteger phy;
-
 @end
 
 @implementation MKSMBleFixDataModel
@@ -39,6 +35,8 @@
 @synthesize number = _number;
 @synthesize rssi = _rssi;
 @synthesize relationship = _relationship;
+@synthesize priority = _priority;
+@synthesize phy = _phy;
 
 - (instancetype)init {
     self = [super init];

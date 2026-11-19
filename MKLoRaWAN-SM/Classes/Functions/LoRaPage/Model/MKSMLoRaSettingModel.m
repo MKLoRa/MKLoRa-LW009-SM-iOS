@@ -10,14 +10,41 @@
 
 #import "MKMacroDefines.h"
 
+#import "MKIDMLoginManager.h"
+#import "MKIDMNetWorkRequest.h"
+#import "MKIDMUrlDefinition.h"
+
+#import "MKSMConnectModel.h"
+#import "MKSMCreateLoRaDeviceModel.h"
+
 #import "MKSMInterface.h"
 #import "MKSMInterface+MKSMConfig.h"
+
+@implementation MKSMLoRaSettingConfigModel
+
+- (instancetype)init {
+    if (self = [super init]) {
+        _supportClassType = NO;
+        _supportMessageType = NO;
+        _supportServerPlatform = YES;
+        _supportMaxRetransmissionTimes = NO;
+        _supportADRACK = YES;
+        _supportTransmissions = YES;
+    }
+    return self;
+}
+
+@end
 
 @interface MKSMLoRaSettingModel ()
 
 @property (nonatomic, strong)dispatch_queue_t readQueue;
 
 @property (nonatomic, strong)dispatch_semaphore_t semaphore;
+
+@property (nonatomic, strong)MKSMLoRaSettingConfigModel *configModel;
+
+@property (nonatomic, assign, readonly)NSInteger deviceRegion;
 
 @end
 
@@ -73,7 +100,7 @@
             });
             return;
         }
-        if (self.currentRegion == 1 || self.currentRegion == 5) {
+        if (self.deviceRegion == 1 || self.deviceRegion == 5) {
             //US915、AU915
             if (![self readCHValue]) {
                 [self operationFailedBlockWithMsg:@"Read CH Error" block:failedBlock];
@@ -81,15 +108,15 @@
             }
         }
         //Duty-cycle
-        if (self.currentRegion == 2 || self.currentRegion == 6) {
+        if (self.deviceRegion == 2 || self.deviceRegion == 6) {
             //EU868,RU864
             if (![self readDutyStatus]) {
                 [self operationFailedBlockWithMsg:@"Read Duty Cycle Error" block:failedBlock];
                 return;
             }
         }
-        if (self.currentRegion == 2 || self.currentRegion == 3
-            || self.currentRegion == 4 || self.currentRegion == 6) {
+        if (self.deviceRegion == 2 || self.deviceRegion == 3
+            || self.deviceRegion == 4 || self.deviceRegion == 6) {
             //EU868,KR920, IN865, RU864
             if (![self readJoinValue]) {
                 [self operationFailedBlockWithMsg:@"Read DR For Join Error" block:failedBlock];
@@ -172,14 +199,14 @@
             });
             return;
         }
-        if (self.currentRegion == 1 || self.currentRegion == 5) {
+        if (self.deviceRegion == 1 || self.deviceRegion == 5) {
             //AU915、US915
             if (![self configCHValue]) {
                 [self operationFailedBlockWithMsg:@"Config CH Error" block:failedBlock];
                 return;
             }
         }
-        if (self.currentRegion == 2 || self.currentRegion == 6) {
+        if (self.deviceRegion == 2 || self.deviceRegion == 6) {
             //EU868,RU864
             if (![self configDutyStatus]) {
                 [self operationFailedBlockWithMsg:@"Config Duty Cycle Error" block:failedBlock];
@@ -187,8 +214,8 @@
             }
         }
         
-        if (self.currentRegion == 2 || self.currentRegion == 3
-            || self.currentRegion == 4 || self.currentRegion == 6) {
+        if (self.deviceRegion == 2 || self.deviceRegion == 3
+            || self.deviceRegion == 4 || self.deviceRegion == 6) {
             //EU868,KR920, IN865, RU864
             if (![self configJoinValue]) {
                 [self operationFailedBlockWithMsg:@"Config DR For Join Error" block:failedBlock];
@@ -222,6 +249,12 @@
 
 #pragma mark - public method
 - (NSInteger)currentRegion {
+    NSInteger region = self.deviceRegion;
+    return (region >= 2 ? region + 3 : region);
+}
+
+/// 原 SM Region 索引，用于保留设备读写、默认值和参数校验行为
+- (NSInteger)deviceRegion {
     if (self.platform == 0) {
         //Third Party NS
         return self.region;
@@ -253,24 +286,25 @@
 }
 
 - (void)configAdvanceSettingDefaultParams {
+    NSInteger region = self.deviceRegion;
     self.CHL = 0;
-    if (self.currentRegion == 1 || self.currentRegion == 5) {
+    if (region == 1 || region == 5) {
         //AU915、US915
         self.CHL = 8;
         self.CHH = 15;
-    }else if (self.currentRegion == 2 || self.currentRegion == 3 || self.currentRegion == 4) {
+    }else if (region == 2 || region == 3 || region == 4) {
         //EU868、KR920、IN865
         self.CHH = 2;
-    }else if (self.currentRegion == 0 || self.currentRegion == 6 || self.currentRegion == 7
-              || self.currentRegion == 8 || self.currentRegion == 9 || self.currentRegion == 10) {
+    }else if (region == 0 || region == 6 || region == 7
+              || region == 8 || region == 9 || region == 10) {
         //RU864、AS923、AS923-1、AS923-2、AS923-3、AS923-4
         self.CHH = 1;
     }
     self.dutyIsOn = NO;
     
     self.adrIsOn = YES;
-    if (self.currentRegion == 0 || self.currentRegion == 1 || self.currentRegion == 7
-        || self.currentRegion == 8 || self.currentRegion == 9 || self.currentRegion == 10) {
+    if (region == 0 || region == 1 || region == 7
+        || region == 8 || region == 9 || region == 10) {
         //AS923、AU915、AS923-1、AS923-2、AS923-3、AS923-4
         self.join = 2;
         self.DRL = 2;
@@ -283,11 +317,12 @@
 }
 
 - (NSArray <NSString *>*)CHLValueList {
-    if (self.currentRegion == 1 || self.currentRegion == 5) {
+    NSInteger region = self.deviceRegion;
+    if (region == 1 || region == 5) {
         //AU915、US915
         return [self loadStringWithMaxValue:63];
     }
-    if (self.currentRegion == 2 || self.currentRegion == 3 || self.currentRegion == 4) {
+    if (region == 2 || region == 3 || region == 4) {
         //EU868、KR920、IN865
         return [self loadStringWithMaxValue:2];
     }
@@ -301,16 +336,17 @@
 }
 
 - (NSArray <NSString *>*)DRValueList; {
-    if (self.currentRegion == 0 || self.currentRegion == 7
-        || self.currentRegion == 8 || self.currentRegion == 9 || self.currentRegion == 10) {
+    NSInteger region = self.deviceRegion;
+    if (region == 0 || region == 7
+        || region == 8 || region == 9 || region == 10) {
         //AS923、AS923-1、AS923-2、AS923-3、AS923-4
         return @[@"2",@"3",@"4",@"5"];
     }
-    if (self.currentRegion == 1) {
+    if (region == 1) {
         //AU915
         return @[@"2",@"3",@"4",@"5",@"6"];
     }
-    if (self.currentRegion == 5) {
+    if (region == 5) {
         //US915
         return [self loadStringWithMaxValue:4];
     }
@@ -383,7 +419,7 @@
 - (BOOL)configRegion {
     __block BOOL success = NO;
     mk_sm_loraWanRegion tempValue = mk_sm_loraWanRegionAS923;
-    NSInteger region = self.currentRegion;
+    NSInteger region = self.deviceRegion;
     if (region <= 1) {
         tempValue = region;
     }else {
@@ -768,14 +804,14 @@
         return NO;
     }
     if (self.needAdvanceSetting) {
-        if (self.currentRegion == 1 || self.currentRegion == 5) {
+        if (self.deviceRegion == 1 || self.deviceRegion == 5) {
             if (self.CHL < 0 || self.CHL > 95 || self.CHH < self.CHL || self.CHH > 95) {
                 return NO;
             }
         }
-        if (self.currentRegion == 0 || self.currentRegion == 2 || self.currentRegion == 3 || self.currentRegion == 4
-            || self.currentRegion == 7
-            || self.currentRegion == 8 || self.currentRegion == 9 || self.currentRegion == 10) {
+        if (self.deviceRegion == 0 || self.deviceRegion == 2 || self.deviceRegion == 3 || self.deviceRegion == 4
+            || self.deviceRegion == 7
+            || self.deviceRegion == 8 || self.deviceRegion == 9 || self.deviceRegion == 10) {
             //EU868,KR920, IN865, RU864、AS923-1、AS923-2、AS923-3、AS923-4
             if (self.join < 0 || self.join > 5) {
                 return NO;
@@ -836,6 +872,107 @@
         _readQueue = dispatch_queue_create("loraParamsQueue", DISPATCH_QUEUE_SERIAL);
     }
     return _readQueue;
+}
+
+- (MKSMLoRaSettingConfigModel *)configModel {
+    if (!_configModel) {
+        _configModel = [[MKSMLoRaSettingConfigModel alloc] init];
+    }
+    return _configModel;
+}
+
+#pragma mark - MKLoRaFullSettingPageProtocol
+- (BOOL)supportClassType {
+    return self.configModel.supportClassType;
+}
+
+- (BOOL)supportMessageType {
+    return self.configModel.supportMessageType;
+}
+
+- (BOOL)supportServerPlatform {
+    return self.configModel.supportServerPlatform;
+}
+
+- (BOOL)supportMaxRetransmissionTimes {
+    return self.configModel.supportMaxRetransmissionTimes;
+}
+
+- (BOOL)supportADRACK {
+    return self.configModel.supportADRACK;
+}
+
+- (BOOL)supportTransmissions {
+    return self.configModel.supportTransmissions;
+}
+
+- (NSString *)CHNoteMsg {
+    return @"*It is only used for US915,AU915";
+}
+
+- (NSString *)dutyCycleNoteMsg {
+    return @"*It is only used for EU868,and RU864. Off: The uplink report interval will not be limit by region freqency. On:The uplink report interval will be limit by region freqency.";
+}
+
+- (NSString *)DRForJoinNoteMsg {
+    return @"*It is only used for EU868,KR920, IN865, RU864.";
+}
+
+- (NSString *)ACKLimitPlaceholder {
+    return @"1-100";
+}
+
+- (NSString *)ACKDelayPlaceholder {
+    return @"1-100";
+}
+
+- (NSString *)mokoDevEUI {
+    NSString *macAddress = [[MKSMConnectModel shared].macAddress stringByReplacingOccurrencesOfString:@":" withString:@""];
+    NSString *eui = [NSString stringWithFormat:@"%@%@%@",[macAddress substringToIndex:6],@"FFFF",[macAddress substringFromIndex:6]];
+    return [eui uppercaseString];
+}
+
+- (NSString *)account {
+    return [MKIDMLoginManager sharedManager].userInfo[@"username"] ?: @"";
+}
+
+- (BOOL)isLoggedIn {
+    return [MKIDMLoginManager sharedManager].isLoggedIn;
+}
+
+- (void)showLoginFromViewController:(UIViewController *)viewController completion:(void (^)(void))completion {
+    [[MKIDMLoginManager sharedManager] showLoginFromViewController:viewController navigateToTabBar:NO completion:completion];
+}
+
+- (void)showLogoutFromViewController:(UIViewController *)viewController completion:(void (^)(void))completion {
+    [[MKIDMLoginManager sharedManager] showExitAlertFromViewController:viewController completion:completion];
+}
+
+- (void)addDeviceToCloudWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *))failedBlock {
+    MKSMCreateLoRaDeviceModel *createModel = [[MKSMCreateLoRaDeviceModel alloc] init];
+    createModel.macAddress = [MKSMConnectModel shared].macAddress;
+    createModel.gwId = self.gatewayEUI;
+    createModel.region = self.region;
+    createModel.username = self.account;
+
+    NSDictionary *params = [createModel params];
+    if (ValidStr(params[@"error"])) {
+        [self operationFailedBlockWithMsg:params[@"error"] block:failedBlock];
+        return;
+    }
+
+    NSString *urlString = MKIDMRequstUrl(@"/mqtt/lora/createLoraFromApp");
+    [[MKIDMNetWorkRequest shared] POST:urlString
+                            parameters:params
+                          successBlock:^(id returnData) {
+        if (sucBlock) {
+            sucBlock();
+        }
+    } failureBlock:^(NSError *error) {
+        if (failedBlock) {
+            failedBlock(error);
+        }
+    }];
 }
 
 @end
