@@ -30,7 +30,6 @@
 @implementation MKSMBleFixDataModel
 
 @synthesize pageTitle = _pageTitle;
-@synthesize saveIconName = _saveIconName;
 @synthesize timeout = _timeout;
 @synthesize number = _number;
 @synthesize rssi = _rssi;
@@ -42,7 +41,6 @@
     self = [super init];
     if (self) {
         _pageTitle = @"Bluetooth Filter Settings";
-        _saveIconName = @"sm_slotSaveIcon";
         _priority = 0;  // Time Priority
         _phy = 0;       // 1M PHY(BLE 4.x)
     }
