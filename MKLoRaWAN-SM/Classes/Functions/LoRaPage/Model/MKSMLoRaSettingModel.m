@@ -401,8 +401,19 @@
     [MKSMInterface sm_readLorawanRegionWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         NSInteger tempValue = [returnData[@"result"][@"region"] integerValue];
-        
-        if (tempValue <= 1) {
+        if (self.platform == 1) {
+            //MOKO IoT DM：设备返回通用 region，需要换算成 DM 列表下标
+            if (tempValue == 5) {
+                tempValue = 1;
+            }else if (tempValue == 8) {
+                tempValue = 2;
+            }else if (tempValue == 1) {
+                tempValue = 4;
+            }else if (tempValue != 0) {
+                tempValue = 0;
+            }
+            self.region = tempValue;
+        }else if (tempValue <= 1) {
             self.region = tempValue;
         }else {
             self.region = tempValue - 3;
@@ -417,7 +428,7 @@
 }
 
 - (NSInteger)regionListIndex {
-    return (self.platform == 0 ? self.region : self.currentRegion);
+    return self.region;
 }
 
 - (BOOL)configRegion {
