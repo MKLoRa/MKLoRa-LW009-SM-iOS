@@ -416,6 +416,10 @@
     return success;
 }
 
+- (NSInteger)regionListIndex {
+    return (self.platform == 0 ? self.region : self.currentRegion);
+}
+
 - (BOOL)configRegion {
     __block BOOL success = NO;
     mk_sm_loraWanRegion tempValue = mk_sm_loraWanRegionAS923;
