@@ -18,6 +18,7 @@ let package = Package(
         .package(url: "https://github.com/nordicsemi/IOS-DFU-Library.git", from: "4.17.0"),
         .package(url: "git@120.27.8.241:MokoTest/MKIoTDM_iOS.git", from: "0.1.9"),
         .package(url: "https://github.com/MOKO-iOS-Base-Library/MKFilterPagesModule.git", from: "0.0.19"),
+        .package(url: "https://github.com/MOKO-iOS-Base-Library/LoRaCommonModule.git", from: "0.1.28"),
     ],
     targets: [
         .target(
@@ -38,6 +39,7 @@ let package = Package(
                 .product(name: "NordicDFU", package: "ios-dfu-library"),
                 .product(name: "MKIotDMApp", package: "mkiotdm_ios"),
                 "MKFilterPagesModule",
+                .product(name: "MKLoRaCommonModule", package: "LoRaCommonModule"),
             ],
             path: "MKLoRaWAN-SM",
             exclude: ["Classes/SDK"],
@@ -76,9 +78,6 @@ let package = Package(
                 .headerSearchPath("Classes/Functions/LoRaApplicationPage/Model"),
                 .headerSearchPath("Classes/Functions/LoRaPage/Controller"),
                 .headerSearchPath("Classes/Functions/LoRaPage/Model"),
-                .headerSearchPath("Classes/Functions/LoRaSettingPage/Controller"),
-                .headerSearchPath("Classes/Functions/LoRaSettingPage/Model"),
-                .headerSearchPath("Classes/Functions/LoRaSettingPage/View"),
                 .headerSearchPath("Classes/Functions/MessageTypePage/Controller"),
                 .headerSearchPath("Classes/Functions/MessageTypePage/Model"),
                 .headerSearchPath("Classes/Functions/OnOffSettingsPage/Controller"),

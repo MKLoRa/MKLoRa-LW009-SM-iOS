@@ -43,6 +43,8 @@
 @implementation MKSMFilterByRawDataModel
 
 @synthesize pageTitle = _pageTitle;
+@synthesize tof = _tof;
+@synthesize nanoBeacon = _nanoBeacon;
 
 - (instancetype)init {
     self = [super init];

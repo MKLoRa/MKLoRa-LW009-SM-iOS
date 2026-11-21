@@ -8,9 +8,24 @@
 
 #import <Foundation/Foundation.h>
 
+#import "MKLoRaFullSettingPageProtocol.h"
+
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSMLoRaSettingModel : NSObject
+@interface MKSMLoRaSettingConfigModel : NSObject
+
+@property (nonatomic, assign)BOOL supportClassType;
+@property (nonatomic, assign)BOOL supportMessageType;
+@property (nonatomic, assign)BOOL supportServerPlatform;
+@property (nonatomic, assign)BOOL supportMaxRetransmissionTimes;
+@property (nonatomic, assign)BOOL supportADRACK;
+@property (nonatomic, assign)BOOL supportTransmissions;
+
+@end
+
+@interface MKSMLoRaSettingModel : NSObject <MKLoRaFullSettingPageProtocol>
+
+@property (nonatomic, strong, readonly)MKSMLoRaSettingConfigModel *configModel;
 
 //1:ABP,2:OTAA
 @property (nonatomic, assign)NSInteger modem;
@@ -48,8 +63,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, assign)NSInteger region;
 
-/// 0:非确认帧，1:确认帧
+/// 0:非确认帧，1:确认帧，当前设备不显示该配置
 @property (nonatomic, assign)NSInteger messageType;
+
+/// 0:classA，1:classC，当前设备不显示该配置
+@property (nonatomic, assign)NSInteger classType;
 
 /// 0:Third Party NS    1:MOKO IoT DM
 @property (nonatomic, assign)NSInteger platform;
@@ -88,10 +106,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// 0~3
 @property (nonatomic, assign)NSInteger retransmission;
 
-/// 1~255
+/// 1~100
 @property (nonatomic, copy)NSString *ackLimit;
 
-/// 1~255
+/// 1~100
 @property (nonatomic, copy)NSString *ackDelay;
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;

@@ -25,26 +25,22 @@
 
 @property (nonatomic, strong)dispatch_semaphore_t semaphore;
 
-/// SM 硬件不支持 Bluetooth Fix Mechanism / PHY 配置，保持默认值
-@property (nonatomic, assign, readwrite) NSInteger priority;
-@property (nonatomic, assign, readwrite) NSInteger phy;
-
 @end
 
 @implementation MKSMBleFixDataModel
 
 @synthesize pageTitle = _pageTitle;
-@synthesize saveIconName = _saveIconName;
 @synthesize timeout = _timeout;
 @synthesize number = _number;
 @synthesize rssi = _rssi;
 @synthesize relationship = _relationship;
+@synthesize priority = _priority;
+@synthesize phy = _phy;
 
 - (instancetype)init {
     self = [super init];
     if (self) {
         _pageTitle = @"Bluetooth Filter Settings";
-        _saveIconName = @"sm_slotSaveIcon";
         _priority = 0;  // Time Priority
         _phy = 0;       // 1M PHY(BLE 4.x)
     }
