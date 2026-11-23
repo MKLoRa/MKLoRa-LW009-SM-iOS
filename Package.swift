@@ -50,7 +50,6 @@ let package = Package(
                 .headerSearchPath("Classes/ConnectModule"),
                 .headerSearchPath("Classes/SDK"),
                 .headerSearchPath("Classes/Target"),
-                .headerSearchPath("Classes/DatabaseManager/LogDatabase"),
                 .headerSearchPath("Classes/DatabaseManager/SyncDatabase"),
                 .headerSearchPath("Classes/Expand/MsgInfoCell"),
                 .headerSearchPath("Classes/Expand/TextButtonCell"),
