@@ -13,6 +13,8 @@
 #import "MKSMInterface.h"
 #import "MKSMInterface+MKSMConfig.h"
 
+#import "MKSMMessageTypeController.h"
+
 @interface MKSMLoRaAppSettingModel ()
 
 @property (nonatomic, strong)dispatch_queue_t readQueue;
@@ -113,6 +115,12 @@
     }];
     dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
     return success;
+}
+
+#pragma mark - MKLoRaApplicationPageProtocol optional
+- (void)pushToMessageTypePageFromController:(UIViewController *)controller {
+    MKSMMessageTypeController *vc = [[MKSMMessageTypeController alloc] init];
+    [controller.navigationController pushViewController:vc animated:YES];
 }
 
 #pragma mark - private method

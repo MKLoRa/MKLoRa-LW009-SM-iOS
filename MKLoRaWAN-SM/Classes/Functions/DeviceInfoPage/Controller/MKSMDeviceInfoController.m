@@ -28,9 +28,12 @@
 
 #import "MKSMDeviceInfoCell.h"
 
-#import "MKSMUpdateController.h"
+#import "MKLoRaUpdateController.h"
+#import "MKLoRaDebuggerController.h"
+
+#import "MKSMUpdateModel.h"
+#import "MKSMDebuggerModel.h"
 #import "MKSMSelftestController.h"
-#import "MKSMDebuggerController.h"
 
 @interface MKSMDeviceInfoController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -179,7 +182,8 @@ MKSMTextButtonCellDelegate>
 - (void)sm_textButtonCell_buttonAction:(NSInteger)index {
     if (index == 0) {
         //DFU
-        MKSMUpdateController *vc = [[MKSMUpdateController alloc] init];
+        MKLoRaUpdateController *vc = [[MKLoRaUpdateController alloc] init];
+        vc.protocol = [[MKSMUpdateModel alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
@@ -254,8 +258,10 @@ MKSMTextButtonCellDelegate>
     }];
     MKAlertViewAction *confirmAction = [[MKAlertViewAction alloc] initWithTitle:@"OK" handler:^{
         @strongify(self);
-        MKSMDebuggerController *vc = [[MKSMDebuggerController alloc] init];
-        vc.macAddress = self.dataModel.macAddress;
+        MKSMDebuggerModel *model = [[MKSMDebuggerModel alloc] init];
+        model.macAddress = self.dataModel.macAddress;
+        MKLoRaDebuggerController *vc = [[MKLoRaDebuggerController alloc] init];
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
     }];
     MKAlertView *alertView = [[MKAlertView alloc] init];

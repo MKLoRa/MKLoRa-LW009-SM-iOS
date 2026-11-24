@@ -20,8 +20,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSMTabBarController : UITabBarController
 
-@property (nonatomic, weak)id <MKSMTabBarControllerDelegate>delegate;
-
 @end
 
 NS_ASSUME_NONNULL_END

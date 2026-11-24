@@ -435,7 +435,7 @@ MKSearchButtonDelegate>
     @weakify(self);
     [self hh_presentViewController:vc presentStyle:HHPresentStyleErected completion:^{
         @strongify(self);
-        vc.delegate = self;
+        vc.delegate = (id<UITabBarControllerDelegate>)self;
     }];
 }
 

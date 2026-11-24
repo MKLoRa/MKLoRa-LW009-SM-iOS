@@ -16,7 +16,8 @@
 
 #import "MKSMInterface+MKSMConfig.h"
 
-#import "MKSMLoRaController.h"
+#import "MKLoRaController.h"
+#import "MKSMLoRaPageModel.h"
 #import "MKSMParkSettingsController.h"
 #import "MKSMGeneralController.h"
 #import "MKSMDeviceSettingController.h"
@@ -105,7 +106,7 @@
     [self dismissViewControllerAnimated:YES completion:^{
         @strongify(self);
         if ([self.delegate respondsToSelector:@selector(mk_sm_needResetScanDelegate:)]) {
-            [self.delegate mk_sm_needResetScanDelegate:NO];
+            [(id<MKSMTabBarControllerDelegate>)self.delegate mk_sm_needResetScanDelegate:NO];
         }
     }];
 }
@@ -115,7 +116,7 @@
     [self dismissViewControllerAnimated:YES completion:^{
         @strongify(self);
         if ([self.delegate respondsToSelector:@selector(mk_sm_needResetScanDelegate:)]) {
-            [self.delegate mk_sm_needResetScanDelegate:YES];
+            [(id<MKSMTabBarControllerDelegate>)self.delegate mk_sm_needResetScanDelegate:YES];
         }
     }];
 }
@@ -264,7 +265,8 @@
 }
 
 - (void)loadSubPages {
-    MKSMLoRaController *loraPage = [[MKSMLoRaController alloc] init];
+    MKLoRaController *loraPage = [[MKLoRaController alloc] init];
+    loraPage.protocol = (id<MKLoRaPageProtocol>)[[MKSMLoRaPageModel alloc] init];
     loraPage.tabBarItem.title = @"LORA";
     loraPage.tabBarItem.image = LOADICON(@"MKLoRaWAN-SM", @"MKSMTabBarController", @"sm_lora_tabBarUnselected.png");
     loraPage.tabBarItem.selectedImage = LOADICON(@"MKLoRaWAN-SM", @"MKSMTabBarController", @"sm_lora_tabBarSelected.png");

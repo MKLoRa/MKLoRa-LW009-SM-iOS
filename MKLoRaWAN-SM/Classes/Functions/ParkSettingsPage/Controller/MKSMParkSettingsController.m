@@ -30,7 +30,8 @@
 #import "MKSMParkSettingsPageModel.h"
 
 #import "MKParkAdvancedSettingsController.h"
-#import "MKSMBleFixController.h"
+#import "MKFilterBleFixController.h"
+#import "MKSMBleFixDataModel.h"
 
 @interface MKSMParkSettingsController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -126,7 +127,7 @@ MKTextButtonCellDelegate>
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 4 && indexPath.row == 0) {
         //Bleutooth Filrter Settings
-        MKSMBleFixController *vc = [[MKSMBleFixController alloc] init];
+        MKFilterBleFixController *vc = [[MKFilterBleFixController alloc] initWithProtocol:[[MKSMBleFixDataModel alloc] init]];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }

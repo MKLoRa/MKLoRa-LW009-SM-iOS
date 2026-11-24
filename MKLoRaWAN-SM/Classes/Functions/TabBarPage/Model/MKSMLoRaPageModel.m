@@ -12,6 +12,12 @@
 
 #import "MKSMInterface.h"
 
+#import "MKLoRaFullSettingController.h"
+#import "MKLoRaApplicationController.h"
+
+#import "MKSMLoRaSettingModel.h"
+#import "MKSMLoRaAppSettingModel.h"
+
 @interface MKSMLoRaPageModel ()
 
 @property (nonatomic, strong)dispatch_queue_t readQueue;
@@ -46,6 +52,23 @@
             }
         });
     });
+}
+
+#pragma mark - MKLoRaPageProtocol optional
+- (void)pushToLoRaSettingPageFromController:(UIViewController *)controller {
+    MKLoRaFullSettingController *vc = [[MKLoRaFullSettingController alloc] initWithProtocol:[[MKSMLoRaSettingModel alloc] init]];
+    [controller.navigationController pushViewController:vc animated:YES];
+}
+
+- (void)pushToLoRaApplicationPageFromController:(UIViewController *)controller {
+    MKLoRaApplicationController *vc = [[MKLoRaApplicationController alloc] init];
+    vc.protocol = [[MKSMLoRaAppSettingModel alloc] init];
+    [controller.navigationController pushViewController:vc animated:YES];
+}
+
+- (BOOL)loraPageHandleLeftButtonTapFromController:(UIViewController *)controller {
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"mk_sm_popToRootViewControllerNotification" object:nil];
+    return YES;
 }
 
 #pragma mark - interface

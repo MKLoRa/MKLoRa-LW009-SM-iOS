@@ -180,7 +180,7 @@
 
 - (BOOL)configConditions:(NSArray <MKSMFilterRawAdvDataModel *>*)list {
     __block BOOL success = NO;
-    [MKSMInterface sm_configFilterByOtherConditions:list sucBlock:^{
+    [MKSMInterface sm_configFilterByOtherConditions:(NSArray<mk_sm_BLEFilterRawDataProtocol> *)list sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
