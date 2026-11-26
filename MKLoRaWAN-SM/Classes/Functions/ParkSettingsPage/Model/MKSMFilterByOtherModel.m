@@ -12,6 +12,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
+#import "MKFilterRawAdvDataModel.h"
+
 #import "MKSMInterface.h"
 #import "MKSMInterface+MKSMConfig.h"
 
@@ -89,7 +91,7 @@
     });
 }
 
-- (void)configWithRawDataList:(NSArray <MKSMFilterRawAdvDataModel *>*)list
+- (void)configWithRawDataList:(NSArray <MKFilterRawAdvDataModel *>*)list
                  relationship:(mk_sm_filterByOther)relationship
                      sucBlock:(void (^)(void))sucBlock
                   failedBlock:(void (^)(NSError *error))failedBlock {
@@ -178,9 +180,18 @@
     return success;
 }
 
-- (BOOL)configConditions:(NSArray <MKSMFilterRawAdvDataModel *>*)list {
+- (BOOL)configConditions:(NSArray <MKFilterRawAdvDataModel *>*)list {
     __block BOOL success = NO;
-    [MKSMInterface sm_configFilterByOtherConditions:(NSArray<mk_sm_BLEFilterRawDataProtocol> *)list sucBlock:^{
+    NSMutableArray *tempList = [NSMutableArray array];
+    for (MKFilterRawAdvDataModel *model in list) {
+        MKSMFilterRawAdvDataModel *tempModel = [[MKSMFilterRawAdvDataModel alloc] init];
+        tempModel.dataType = model.dataType;
+        tempModel.minIndex = model.minIndex;
+        tempModel.maxIndex = model.maxIndex;
+        tempModel.rawData = model.rawData;
+        [tempList addObject:tempModel];
+    }
+    [MKSMInterface sm_configFilterByOtherConditions:tempList sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

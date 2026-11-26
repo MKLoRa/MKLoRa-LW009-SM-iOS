@@ -35,15 +35,11 @@
 @synthesize number = _number;
 @synthesize rssi = _rssi;
 @synthesize relationship = _relationship;
-@synthesize priority = _priority;
-@synthesize phy = _phy;
 
 - (instancetype)init {
     self = [super init];
     if (self) {
         _pageTitle = @"Bluetooth Filter Settings";
-        _priority = 0;  // Time Priority
-        _phy = 0;       // 1M PHY(BLE 4.x)
     }
     return self;
 }
@@ -58,17 +54,6 @@
     self.number = value;
 }
 
-- (NSArray<NSString *> *)priorityDataList {
-    return @[@"Time Priority", @"RSSI Priority"];
-}
-
-- (NSArray<NSString *> *)phyDataList {
-    return @[@"1M PHY(BLE 4.x)",
-             @"1M PHY(BLE 5)",
-             @"1M PHY(BLE 4.x+BLE 5)",
-             @"Coded PHY(BLE 5)"];
-}
-
 - (NSArray<NSString *> *)relationshipDataList {
     return @[@"Null",
              @"Only MAC",
@@ -77,16 +62,6 @@
              @"ADV Name & Raw Data",
              @"MAC & ADV Name & Raw Data",
              @"ADV Name | Raw Data"];
-}
-
-- (void)priorityChanged:(NSInteger)dataListIndex {
-    // SM 硬件暂不支持 Bluetooth Fix Mechanism 配置
-    self.priority = dataListIndex;
-}
-
-- (void)phyChanged:(NSInteger)dataListIndex {
-    // SM 硬件暂不支持 PHY 配置
-    self.phy = dataListIndex;
 }
 
 - (void)rssiSliderValueChanged:(NSInteger)value {

@@ -9,6 +9,7 @@
 #import <Foundation/Foundation.h>
 
 #import "MKSMSDKNormalDefines.h"
+#import "MKFilterRawAdvDataModel.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -49,7 +50,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;
 
-- (void)configWithRawDataList:(NSArray <MKSMFilterRawAdvDataModel *>*)list
+- (void)configWithRawDataList:(NSArray <MKFilterRawAdvDataModel *>*)list
                  relationship:(mk_sm_filterByOther)relationship
                      sucBlock:(void (^)(void))sucBlock
                   failedBlock:(void (^)(NSError *error))failedBlock;
