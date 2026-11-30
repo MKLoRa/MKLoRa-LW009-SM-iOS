@@ -22,19 +22,22 @@
 
 #import "MKSMConnectModel.h"
 
-#import "MKSMTextButtonCell.h"
+#import "MKLoRaTextButtonCell.h"
 
 #import "MKSMDeviceInfoModel.h"
 
-#import "MKSMDeviceInfoCell.h"
+#import "MKLoRaDeviceInfoCell.h"
 
-#import "MKSMUpdateController.h"
+#import "MKLoRaUpdateController.h"
+#import "MKLoRaDebuggerController.h"
+
+#import "MKSMUpdateModel.h"
+#import "MKSMDebuggerModel.h"
 #import "MKSMSelftestController.h"
-#import "MKSMDebuggerController.h"
 
 @interface MKSMDeviceInfoController ()<UITableViewDelegate,
 UITableViewDataSource,
-MKSMTextButtonCellDelegate>
+MKLoRaTextButtonCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
 
@@ -87,7 +90,7 @@ MKSMTextButtonCellDelegate>
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 4) {
-        MKSMDeviceInfoCellModel *cellModel = self.section4List[indexPath.row];
+        MKLoRaDeviceInfoCellModel *cellModel = self.section4List[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     return 44.f;
@@ -148,7 +151,7 @@ MKSMTextButtonCellDelegate>
         return cell;
     }
     if (indexPath.section == 1) {
-        MKSMTextButtonCell *cell = [MKSMTextButtonCell initCellWithTableView:tableView];
+        MKLoRaTextButtonCell *cell = [MKLoRaTextButtonCell initCellWithTableView:tableView];
         cell.dataModel = self.section1List[indexPath.row];
         cell.delegate = self;
         return cell;
@@ -164,7 +167,7 @@ MKSMTextButtonCellDelegate>
         return cell;
     }
     if (indexPath.section == 4) {
-        MKSMDeviceInfoCell *cell = [MKSMDeviceInfoCell initCellWithTableView:tableView];
+        MKLoRaDeviceInfoCell *cell = [MKLoRaDeviceInfoCell initCellWithTableView:tableView];
         cell.dataModel =  self.section4List[indexPath.row];
         return cell;
     }
@@ -173,13 +176,14 @@ MKSMTextButtonCellDelegate>
     return cell;
 }
 
-#pragma mark - MKSMTextButtonCellDelegate
+#pragma mark - MKLoRaTextButtonCellDelegate
 /// 用户点击了右侧按钮
 /// @param index cell所在序列号
-- (void)sm_textButtonCell_buttonAction:(NSInteger)index {
+- (void)mk_lora_textButtonCell_buttonAction:(NSInteger)index {
     if (index == 0) {
         //DFU
-        MKSMUpdateController *vc = [[MKSMUpdateController alloc] init];
+        MKLoRaUpdateController *vc = [[MKLoRaUpdateController alloc] init];
+        vc.protocol = [[MKSMUpdateModel alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
@@ -217,7 +221,7 @@ MKSMTextButtonCellDelegate>
         softwareModel.rightMsg = self.dataModel.software;
     }
     if (ValidStr(self.dataModel.firmware)) {
-        MKSMTextButtonCellModel *firmwareModel = self.section1List[0];
+        MKLoRaTextButtonCellModel *firmwareModel = self.section1List[0];
         firmwareModel.rightMsg = self.dataModel.firmware;
     }
     if (ValidStr(self.dataModel.hardware)) {
@@ -231,16 +235,16 @@ MKSMTextButtonCellDelegate>
     }
     
     if (ValidStr(self.dataModel.macAddress)) {
-        MKSMDeviceInfoCellModel *mac = self.section4List[0];
+        MKLoRaDeviceInfoCellModel *mac = self.section4List[0];
         mac.rightMsg = self.dataModel.macAddress;
     }
     if (ValidStr(self.dataModel.productMode)) {
-        MKSMDeviceInfoCellModel *produceModel = self.section4List[1];
+        MKLoRaDeviceInfoCellModel *produceModel = self.section4List[1];
         produceModel.rightMsg = self.dataModel.productMode;
     }
     
     if (ValidStr(self.dataModel.manu)) {
-        MKSMDeviceInfoCellModel *manuModel = self.section4List[2];
+        MKLoRaDeviceInfoCellModel *manuModel = self.section4List[2];
         manuModel.rightMsg = self.dataModel.manu;
     }
     [self.tableView reloadData];
@@ -254,8 +258,10 @@ MKSMTextButtonCellDelegate>
     }];
     MKAlertViewAction *confirmAction = [[MKAlertViewAction alloc] initWithTitle:@"OK" handler:^{
         @strongify(self);
-        MKSMDebuggerController *vc = [[MKSMDebuggerController alloc] init];
-        vc.macAddress = self.dataModel.macAddress;
+        MKSMDebuggerModel *model = [[MKSMDebuggerModel alloc] init];
+        model.macAddress = self.dataModel.macAddress;
+        MKLoRaDebuggerController *vc = [[MKLoRaDebuggerController alloc] init];
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
     }];
     MKAlertView *alertView = [[MKAlertView alloc] init];
@@ -288,7 +294,7 @@ MKSMTextButtonCellDelegate>
 }
 
 - (void)loadSection1Datas {
-    MKSMTextButtonCellModel *cellModel = [[MKSMTextButtonCellModel alloc] init];
+    MKLoRaTextButtonCellModel *cellModel = [[MKLoRaTextButtonCellModel alloc] init];
     cellModel.index = 0;
     cellModel.leftMsg = @"Firmware Version";
     cellModel.rightButtonTitle = @"DFU";
@@ -308,15 +314,15 @@ MKSMTextButtonCellDelegate>
 }
 
 - (void)loadSection4Datas {
-    MKSMDeviceInfoCellModel *cellModel1 = [[MKSMDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel1 = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel1.leftMsg = @"MAC Address";
     [self.section4List addObject:cellModel1];
     
-    MKSMDeviceInfoCellModel *cellModel2 = [[MKSMDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel2 = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel2.leftMsg = @"Product Model";
     [self.section4List addObject:cellModel2];
     
-    MKSMDeviceInfoCellModel *cellModel3 = [[MKSMDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel3 = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel3.leftMsg = @"Manufacture";
     [self.section4List addObject:cellModel3];
 }

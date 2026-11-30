@@ -23,7 +23,7 @@
 #import "MKCustomUIAdopter.h"
 #import "MKAlertView.h"
 
-#import "MKSMDatabaseManager.h"
+#import "MKLoRaSyncDatabaseManager.h"
 
 #import "MKSMSDK.h"
 
@@ -425,8 +425,8 @@ MKSearchButtonDelegate>
     //读取设备存储的扫描信息页面，显示的设备总共存储了多少条的扫描数据
     [[NSUserDefaults standardUserDefaults] setObject:@"" forKey:@"sm_recordDataTotalSumKey"];
     
-    [MKSMDatabaseManager clearDataTable];
-    [MKSMDatabaseManager initDataBase];
+    [MKLoRaSyncDatabaseManager clearDataTableWithDatabaseName:@"LoRaWANMTDB" tableName:@"LoRaWANMTTable"];
+    [MKLoRaSyncDatabaseManager initDataBaseWithDatabaseName:@"LoRaWANMTDB" tableName:@"LoRaWANMTTable"];
 }
 
 - (void)pushTabBarPage {
@@ -435,7 +435,7 @@ MKSearchButtonDelegate>
     @weakify(self);
     [self hh_presentViewController:vc presentStyle:HHPresentStyleErected completion:^{
         @strongify(self);
-        vc.delegate = self;
+        vc.delegate = (id<UITabBarControllerDelegate>)self;
     }];
 }
 

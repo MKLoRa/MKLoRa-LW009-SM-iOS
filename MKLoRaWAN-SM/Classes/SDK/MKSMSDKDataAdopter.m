@@ -164,7 +164,7 @@
     for (NSInteger i = 0; i < contentList.count; i ++) {
         NSData *tempData = contentList[i];
         if (![tempData isKindOfClass:NSData.class]) {
-            return @[];
+            return @"";
         }
         [contentData appendData:tempData];
     }

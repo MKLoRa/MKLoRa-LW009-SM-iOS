@@ -561,7 +561,7 @@ static dispatch_once_t onceToken;
     BOOL supportT = ![[content substringWithRange:NSMakeRange(44, 2)] isEqualToString:@"ff"];
     NSString *temperature = @"";
     if (supportT) {
-        temperature = [MKBLEBaseSDKAdopter signedHexTurnString:[content substringWithRange:NSMakeRange(44, 2)]];
+        temperature = [[MKBLEBaseSDKAdopter signedHexTurnString:[content substringWithRange:NSMakeRange(44, 2)]] stringValue];
     }
     
     [self logToLocal:[@"扫描到设备:" stringByAppendingString:content]];

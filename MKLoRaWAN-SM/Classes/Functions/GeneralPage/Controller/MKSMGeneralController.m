@@ -27,7 +27,8 @@
 #import "MKSMBleSettingsController.h"
 
 @interface MKSMGeneralController ()<UITableViewDelegate,
-UITableViewDataSource>
+UITableViewDataSource,
+MKTextFieldCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
 
