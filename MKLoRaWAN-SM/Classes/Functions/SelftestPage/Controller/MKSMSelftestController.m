@@ -19,7 +19,7 @@
 #import "MKTextSwitchCell.h"
 #import "MKTableSectionLineHeader.h"
 
-#import "MKSMTextButtonCell.h"
+#import "MKLoRaTextButtonCell.h"
 
 #import "MKSMInterface+MKSMConfig.h"
 
@@ -34,7 +34,7 @@
 
 @interface MKSMSelftestController ()<UITableViewDelegate,
 UITableViewDataSource,
-MKSMTextButtonCellDelegate,
+MKLoRaTextButtonCellDelegate,
 mk_textSwitchCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
@@ -138,7 +138,7 @@ mk_textSwitchCellDelegate>
         return cell;
     }
     if (indexPath.section == 3) {
-        MKSMTextButtonCell *cell = [MKSMTextButtonCell initCellWithTableView:tableView];
+        MKLoRaTextButtonCell *cell = [MKLoRaTextButtonCell initCellWithTableView:tableView];
         cell.dataModel = self.section3List[indexPath.row];
         cell.delegate = self;
         return cell;
@@ -181,10 +181,10 @@ mk_textSwitchCellDelegate>
     }
 }
 
-#pragma mark - MKSMTextButtonCellDelegate
+#pragma mark - MKLoRaTextButtonCellDelegate
 /// 用户点击了右侧按钮
 /// @param index cell所在序列号
-- (void)sm_textButtonCell_buttonAction:(NSInteger)index {
+- (void)mk_lora_textButtonCell_buttonAction:(NSInteger)index {
     if (index == 0) {
         //Parking FW Version
         MKSMSlaveUpdateController *vc = [[MKSMSlaveUpdateController alloc] init];
@@ -256,7 +256,7 @@ mk_textSwitchCellDelegate>
 }
 
 - (void)loadSection3Datas {
-    MKSMTextButtonCellModel *cellModel = [[MKSMTextButtonCellModel alloc] init];
+    MKLoRaTextButtonCellModel *cellModel = [[MKLoRaTextButtonCellModel alloc] init];
     cellModel.index = 0;
     cellModel.leftMsg = @"Parking FW Version";
     cellModel.rightMsg = self.dataModel.fwVersion;
