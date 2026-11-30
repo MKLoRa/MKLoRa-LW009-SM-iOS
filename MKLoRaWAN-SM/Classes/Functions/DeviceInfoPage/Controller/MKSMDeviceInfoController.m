@@ -26,7 +26,7 @@
 
 #import "MKSMDeviceInfoModel.h"
 
-#import "MKSMDeviceInfoCell.h"
+#import "MKLoRaDeviceInfoCell.h"
 
 #import "MKLoRaUpdateController.h"
 #import "MKLoRaDebuggerController.h"
@@ -90,7 +90,7 @@ MKLoRaTextButtonCellDelegate>
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 4) {
-        MKSMDeviceInfoCellModel *cellModel = self.section4List[indexPath.row];
+        MKLoRaDeviceInfoCellModel *cellModel = self.section4List[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     return 44.f;
@@ -167,7 +167,7 @@ MKLoRaTextButtonCellDelegate>
         return cell;
     }
     if (indexPath.section == 4) {
-        MKSMDeviceInfoCell *cell = [MKSMDeviceInfoCell initCellWithTableView:tableView];
+        MKLoRaDeviceInfoCell *cell = [MKLoRaDeviceInfoCell initCellWithTableView:tableView];
         cell.dataModel =  self.section4List[indexPath.row];
         return cell;
     }
@@ -235,16 +235,16 @@ MKLoRaTextButtonCellDelegate>
     }
     
     if (ValidStr(self.dataModel.macAddress)) {
-        MKSMDeviceInfoCellModel *mac = self.section4List[0];
+        MKLoRaDeviceInfoCellModel *mac = self.section4List[0];
         mac.rightMsg = self.dataModel.macAddress;
     }
     if (ValidStr(self.dataModel.productMode)) {
-        MKSMDeviceInfoCellModel *produceModel = self.section4List[1];
+        MKLoRaDeviceInfoCellModel *produceModel = self.section4List[1];
         produceModel.rightMsg = self.dataModel.productMode;
     }
     
     if (ValidStr(self.dataModel.manu)) {
-        MKSMDeviceInfoCellModel *manuModel = self.section4List[2];
+        MKLoRaDeviceInfoCellModel *manuModel = self.section4List[2];
         manuModel.rightMsg = self.dataModel.manu;
     }
     [self.tableView reloadData];
@@ -314,15 +314,15 @@ MKLoRaTextButtonCellDelegate>
 }
 
 - (void)loadSection4Datas {
-    MKSMDeviceInfoCellModel *cellModel1 = [[MKSMDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel1 = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel1.leftMsg = @"MAC Address";
     [self.section4List addObject:cellModel1];
     
-    MKSMDeviceInfoCellModel *cellModel2 = [[MKSMDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel2 = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel2.leftMsg = @"Product Model";
     [self.section4List addObject:cellModel2];
     
-    MKSMDeviceInfoCellModel *cellModel3 = [[MKSMDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel3 = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel3.leftMsg = @"Manufacture";
     [self.section4List addObject:cellModel3];
 }

@@ -25,7 +25,7 @@
 
 #import "MKSMSelftestModel.h"
 
-#import "MKSMDeviceInfoCell.h"
+#import "MKLoRaDeviceInfoCell.h"
 
 #import "MKSMSelftestCell.h"
 #import "MKSMPCBAStatusCell.h"
@@ -144,12 +144,12 @@ mk_textSwitchCellDelegate>
         return cell;
     }
     if (indexPath.section == 4) {
-        MKSMDeviceInfoCell *cell = [MKSMDeviceInfoCell initCellWithTableView:tableView];
+        MKLoRaDeviceInfoCell *cell = [MKLoRaDeviceInfoCell initCellWithTableView:tableView];
         cell.dataModel = self.section4List[indexPath.row];
         return cell;
     }
     if (indexPath.section == 5) {
-        MKSMDeviceInfoCell *cell = [MKSMDeviceInfoCell initCellWithTableView:tableView];
+        MKLoRaDeviceInfoCell *cell = [MKLoRaDeviceInfoCell initCellWithTableView:tableView];
         cell.dataModel = self.section5List[indexPath.row];
         return cell;
     }
@@ -265,14 +265,14 @@ mk_textSwitchCellDelegate>
 }
 
 - (void)loadSection4Datas {
-    MKSMDeviceInfoCellModel *cellModel = [[MKSMDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel.leftMsg = @"Parking HW Version";
     cellModel.rightMsg = self.dataModel.hwVersion;
     [self.section4List addObject:cellModel];
 }
 
 - (void)loadSection5Datas {
-    MKSMDeviceInfoCellModel *cellModel = [[MKSMDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel.leftMsg = @"Parking Protocol Version";
     cellModel.rightMsg = self.dataModel.proticolVersion;
     [self.section5List addObject:cellModel];
