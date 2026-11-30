@@ -50,7 +50,6 @@ let package = Package(
                 .headerSearchPath("Classes/Target"),
                 .headerSearchPath("Classes/DatabaseManager/SyncDatabase"),
                 .headerSearchPath("Classes/Expand/MsgInfoCell"),
-                .headerSearchPath("Classes/Expand/TextButtonCell"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/Controller"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/Model"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/View"),
